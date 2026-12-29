@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Concise, accessible web report on declining nurse rates in Malaysian hospitals, featuring articles, a three-part mini series, and interactive data." />
+  <title>Declining Rates of Nurses in Malaysian Hospitals</title>
+
+  <!-- Load Inter font with system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Core UI palette: Deep Navy, Crisis Red, and Crisp White -->
+  <script>
+    tailwind.config = {
+      theme: {
+        colors: {
+          transparent: 'transparent',
+          current: 'currentColor',
+          navy: '#0A1628',
+          crimson: '#C62828',
+          white: '#FFFFFF'
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --color-navy: #0A1628;
+      --color-crimson: #C62828;
+      --color-white: #FFFFFF;
+      --dock-height: 4.5rem;
+
+      /* Scoped Data Visualization scrollytelling palette tokens */
+      --dv-deep-navy: #0A1628;
+      --dv-deep-navy-card: #10213A;
+      --dv-crisis-red: #C62828;
+      --dv-crisis-red-glow: rgba(198, 40, 40, 0.42);
+      --dv-crisp-white: #FFFFFF;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--color-navy);
+      color: var(--color-white);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: var(--color-navy);
+      color: var(--color-white);
+      overflow-x: clip;
+      min-height: 100vh;
+    }
+
+    /* High-contrast keyboard focus indicator */
+    :focus-visible {
+      outline: 3px solid var(--color-white);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px var(--color-crimson);
+      border-radius: 0.5rem;
+    }
+    h1[tabindex="-1"]:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    /* Skip link for keyboard navigation */
+    .skip-link {
+      position: fixed;
+      top: -120px;
+      left: 1rem;
+      z-index: 100;
+      background: var(--color-crimson);
+      color: var(--color-white);
+      padding: 0.65rem 1.1rem;
+      border-radius: 0.75rem;
+      border: 2px solid var(--color-white);
+      font-weight: 600;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 1rem; }
+
+    /* View switching */
+    .page-view { display: none; }
+    .page-view.is-active {
+      display: block;
+      opacity: 1;
+      animation: viewEnter 0.24s ease-out;
+    }
+    #view-home.is-active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100svh;
+    }
+    @keyframes viewEnter {
+      from { opacity: 0.94; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Fixed bottom navigation dock */
+    .bottom-dock {
+      background-color: rgba(10, 22, 40, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 -10px 28px rgba(10, 22, 40, 0.68);
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Elevated Home button */
+    .dock-home-btn {
+      background-color: var(--color-crimson);
+      color: var(--color-white);
+      box-shadow:
+        0 0 0 5px rgba(10, 22, 40, 0.98),
+        0 0 24px rgba(198, 40, 40, 0.85),
+        0 8px 20px rgba(10, 22, 40, 0.72);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .dock-home-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow:
+        0 0 0 5px rgba(10, 22, 40, 0.98),
+        0 0 32px rgba(198, 40, 40, 1),
+        0 10px 24px rgba(10, 22, 40, 0.8);
+    }
+    .dock-home-btn[aria-current="page"] {
+      box-shadow:
+        0 0 0 5px rgba(10, 22, 40, 0.98),
+        0 0 0 7px rgba(255, 255, 255, 0.84),
+        0 0 30px rgba(198, 40, 40, 0.95);
+    }
+
+    .dock-item {
+      color: rgba(255, 255, 255, 0.68);
+      transition: color 0.18s ease;
+    }
+    .dock-item:hover,
+    .dock-item[aria-current="page"] { color: var(--color-white); }
+    .dock-item[aria-current="page"] .dock-icon-wrap {
+      background-color: rgba(198, 40, 40, 0.45);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+    }
+
+    /* Floating scroll-to-top button with circular SVG progress ring */
+    .scroll-top-btn {
+      position: fixed;
+      right: 1rem;
+      bottom: calc(var(--dock-height) + 1.25rem + env(safe-area-inset-bottom));
+      z-index: 45;
+      width: 3.25rem;
+      height: 3.25rem;
+      border-radius: 9999px;
+      background-color: var(--color-crimson);
+      color: var(--color-white);
+      box-shadow: 0 8px 22px rgba(10, 22, 40, 0.72);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .scroll-top-btn:hover { transform: translateY(-2px) scale(1.04); }
+    .scroll-top-btn.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.92);
+    }
+
+    /* Editable dashed placeholder surfaces */
+    .empty-slot {
+      border: 2px dashed rgba(198, 40, 40, 0.45);
+      background-color: rgba(198, 40, 40, 0.05);
+    }
+    .empty-slot-dark {
+      border: 2px dashed rgba(255, 255, 255, 0.28);
+      background-color: rgba(10, 22, 40, 0.55);
+    }
+
+    /* Calm patient ward ECG & monitor glow animations */
+    @keyframes ecgTrace {
+      0% { stroke-dashoffset: 180; opacity: 0.9; }
+      72% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: -30; opacity: 0.45; }
+    }
+    @keyframes monitorHaloPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 0.95; }
+    }
+    @keyframes gentleBreathing {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1.8px); }
+    }
+    .anim-ecg-1 { stroke-dasharray: 180; animation: ecgTrace 3.6s linear infinite; }
+    .anim-ecg-2 { stroke-dasharray: 180; animation: ecgTrace 3.9s linear -1.1s infinite; }
+    .anim-ecg-3 { stroke-dasharray: 180; animation: ecgTrace 3.4s linear -2.2s infinite; }
+    .anim-ecg-4 { stroke-dasharray: 180; animation: ecgTrace 3.7s linear -0.7s infinite; }
+    .anim-monitor-halo { animation: monitorHaloPulse 4.2s ease-in-out infinite; }
+    .anim-sleep-breath { animation: gentleBreathing 5.2s ease-in-out infinite; }
+
+    /* Animated weary nurse keyframes */
+    @keyframes nurseHeavySigh {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      28% { transform: translateY(-1.8px) scaleY(1.008); }
+      52%, 68% { transform: translateY(4px) scaleY(0.986); }
+      84% { transform: translateY(2px) scaleY(0.994); }
+    }
+    @keyframes nurseHeadDroop {
+      0%, 100% { transform: translateY(1.5px) rotate(-2.5deg); }
+      32% { transform: translateY(0.5px) rotate(-1.2deg); }
+      58% { transform: translateY(6px) rotate(-5deg); }
+      80% { transform: translateY(3.8px) rotate(-3.4deg); }
+    }
+    @keyframes nurseTiredBlink {
+      0%, 30%, 42%, 74%, 89%, 100% { transform: scaleY(1); }
+      35%, 39% { transform: scaleY(0.12); }
+      79%, 85% { transform: scaleY(0.1); }
+    }
+    @keyframes nurseBadgeSwing {
+      0%, 100% { transform: rotate(-1.5deg); }
+      55% { transform: rotate(2.6deg); }
+    }
+    @keyframes nurseSkirtSway {
+      0%, 100% { transform: skewX(-0.6deg); }
+      50% { transform: skewX(0.9deg); }
+    }
+    @keyframes nurseShadowPulse {
+      0%, 100% { transform: scaleX(1); opacity: 0.72; }
+      58% { transform: scaleX(1.03); opacity: 0.78; }
+    }
+    @keyframes nurseHaloPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.32; }
+      55% { transform: scale(1.01); opacity: 0.48; }
+    }
+    @keyframes nurseSighPuff {
+      0%, 38% { transform: translate(0, 0) scale(0.45); opacity: 0; }
+      48% { transform: translate(6px, 2px) scale(0.9); opacity: 0.44; }
+      68% { transform: translate(16px, -2px) scale(1.18); opacity: 0.2; }
+      82%, 100% { transform: translate(23px, -7px) scale(1.32); opacity: 0; }
+    }
+    @keyframes nurseTapSighPuff {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+      25% { transform: translate(7px, 2px) scale(0.95); opacity: 0.52; }
+      70% { transform: translate(18px, -4px) scale(1.25); opacity: 0.18; }
+      100% { transform: translate(25px, -9px) scale(1.4); opacity: 0; }
+    }
+
+    .nurse-torso { animation: nurseHeavySigh 6.2s ease-in-out infinite; }
+    .nurse-head { animation: nurseHeadDroop 6.2s ease-in-out infinite; }
+    .nurse-eyes { animation: nurseTiredBlink 5.8s ease-in-out infinite; }
+    .nurse-badge { animation: nurseBadgeSwing 6.2s ease-in-out -0.5s infinite; }
+    .nurse-skirt { animation: nurseSkirtSway 6.2s ease-in-out infinite; }
+    .nurse-shadow { animation: nurseShadowPulse 6.2s ease-in-out infinite; }
+    .nurse-halo { animation: nurseHaloPulse 7s ease-in-out infinite; }
+    .nurse-sigh-puff { animation: nurseSighPuff 6.2s ease-out infinite; pointer-events: none; }
+
+    /* Interactive deeper sigh on hover / tap / keyboard */
+    .nurse-head-bow { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .nurse-eyes-wrap { transition: transform 0.4s ease; }
+    #nurse-stage { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    #nurse-stage.is-sighing .nurse-head-bow,
+    #nurse-stage:hover .nurse-head-bow { transform: translateY(3.5px) rotate(-2deg); }
+    #nurse-stage.is-sighing .nurse-eyes-wrap,
+    #nurse-stage:hover .nurse-eyes-wrap { transform: scaleY(0.24); }
+    #nurse-stage.is-sighing .nurse-sigh-puff { animation: nurseTapSighPuff 1.7s ease-out forwards; }
+
+    /* Safe spacing above raised dock */
+    .content-safe-bottom {
+      padding-bottom: calc(var(--dock-height) + 2.25rem + env(safe-area-inset-bottom));
+    }
+
+    /* ======================================================================
+       SCOPED DATA VISUALIZATION SCROLLYTELLING STYLES (Prefix: dv-)
+       ====================================================================== */
+    .dv-scrolly-root {
+      position: relative;
+      width: 100%;
+      color: var(--dv-crisp-white);
+    }
+
+    /* Tall Scroll Track Driving Smooth 6-Step Sticky Scrollytelling */
+    #dv-scroll-track {
+      position: relative;
+      width: 100%;
+      height: 520vh;
+    }
+
+    /* Sticky Interactive Stage Framed Between Section Header & Bottom Dock */
+    #dv-stage-viewport {
+      position: sticky;
+      top: 4.5rem;
+      width: 100%;
+      height: calc(100vh - 10.25rem);
+      height: calc(100dvh - 10.25rem);
+      min-height: 490px;
+      max-height: 760px;
+      border-radius: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(28, 49, 82, 0.58) 0%, rgba(10, 22, 40, 0.96) 62%, #060E1B 100%);
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Subtle Editorial Dot Grid Overlay */
+    .dv-stage-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      opacity: 0.45;
+      z-index: 0;
+    }
+
+    /* Crisis Ambient Mood Wash */
+    #dv-ambient-crisis-wash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, rgba(198, 40, 40, 0.24) 0%, rgba(198, 40, 40, 0.08) 42%, transparent 72%);
+      opacity: 0.25;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Full-Stage Background Heartbeat Layer (Pop-Ups 5 & 6) */
+    #dv-bg-heartbeat-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #dv-bg-heartbeat-layer.dv-is-visible {
+      opacity: 1;
+    }
+
+    /* Scoped Color Utility Guarantees */
+    .dv-bg-navy { background-color: var(--dv-deep-navy); }
+    .dv-bg-crisis { background-color: var(--dv-crisis-red); }
+    .dv-text-crisis { color: #FF5C5C; }
+    .dv-text-crisp { color: var(--dv-crisp-white); }
+    .dv-border-crisis { border-color: var(--dv-crisis-red); }
+
+    /* Top Thin Progress Rail */
+    #dv-progress-fill {
+      height: 100%;
+      width: 16.66%;
+      background: linear-gradient(90deg, #C62828 0%, #FFFFFF 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Pop-Up Scene Layers */
+    .dv-graphic-scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.9) translateY(22px);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.18, 1.25, 0.42, 1),
+        visibility 0.55s ease;
+      pointer-events: none;
+    }
+    .dv-graphic-scene.dv-is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Floating Pop-Up Pill Badges Above the SVG */
+    .dv-top-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0.95rem;
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(198, 40, 40, 0.42);
+      transform: scale(0.82) translateY(10px);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.2, 1.35, 0.4, 1) 0.1s, opacity 0.4s ease 0.1s;
+    }
+    .dv-graphic-scene.dv-is-active .dv-top-pill {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    /* Pop-Up Caption Cards */
+    .dv-caption-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 720px;
+      background: rgba(12, 26, 46, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top: 3px solid var(--dv-crisis-red);
+      border-radius: 1.15rem;
+      padding: 0.9rem 1.15rem;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(26px) scale(0.96);
+      transition:
+        opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.55s cubic-bezier(0.18, 1.22, 0.42, 1),
+        visibility 0.45s ease;
+    }
+    .dv-caption-card.dv-is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Side Alert Badges */
+    .dv-corner-badge {
+      opacity: 0;
+      transform: translateY(12px) scale(0.88);
+      transition: opacity 0.45s ease 0.18s, transform 0.5s cubic-bezier(0.2, 1.35, 0.4, 1) 0.18s;
+    }
+    .dv-corner-badge.dv-is-shown {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Pop-Up 6 Interactive Side Toggles */
+    .dv-side-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.58rem 0.9rem;
+      border-radius: 9999px;
+      background: rgba(10, 22, 40, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.92);
+      transition:
+        opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1),
+        visibility 0.45s ease,
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+    .dv-side-toggle-btn.dv-is-shown {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .dv-side-toggle-btn:hover,
+    .dv-side-toggle-btn[aria-pressed="true"] {
+      background: rgba(198, 40, 40, 0.24);
+      border-color: #C62828;
+      box-shadow: 0 0 24px rgba(198, 40, 40, 0.48);
+    }
+
+    .dv-toggle-pill-track {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .dv-toggle-pill-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+    .dv-side-toggle-btn[aria-pressed="true"] .dv-toggle-pill-track {
+      background: #C62828;
+      border-color: #FFFFFF;
+    }
+    .dv-side-toggle-btn[aria-pressed="true"] .dv-toggle-pill-thumb {
+      transform: translateX(15px);
+    }
+
+    /* Interactive Media / Article Drawer Overlay */
+    #dv-media-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(6, 14, 27, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #dv-media-overlay.dv-is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    #dv-media-drawer-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #0D1C33;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-top: 4px solid #C62828;
+      border-radius: 1.25rem;
+      padding: 1.25rem 1.4rem;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65);
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #dv-media-overlay.dv-is-open #dv-media-drawer-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .dv-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(16, 33, 58, 0.85);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .dv-nav-btn:hover {
+      background: var(--dv-crisis-red);
+      border-color: #FFFFFF;
+    }
+
+    /* Crowd Wave Transition */
+    #dv-crowd-wave-2 {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #dv-crowd-wave-2.dv-is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #dv-nurse-sweat-drop {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    #dv-nurse-sweat-drop.dv-is-shown {
+      opacity: 1;
+      animation: dvSweatDrip 2.1s ease-in-out infinite;
+    }
+
+    /* Scoped Scrollytelling Keyframes */
+    @keyframes dvGhibliBreathe {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4.5px); }
+    }
+    @keyframes dvGhibliBreatheHeavy {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(4px); }
+    }
+    @keyframes dvCloudDriftLeft {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+    @keyframes dvCloudDriftRight {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-14px); }
+    }
+    @keyframes dvMoteFloat {
+      0%, 100% { transform: translateY(0px); opacity: 0.45; }
+      50% { transform: translateY(-10px); opacity: 0.95; }
+    }
+    @keyframes dvGhostDrift {
+      0%, 100% { transform: translateY(0px); opacity: 0.28; }
+      50% { transform: translateY(-7px); opacity: 0.42; }
+    }
+    @keyframes dvSweatDrip {
+      0% { transform: translateY(-3px); opacity: 0; }
+      25% { opacity: 0.95; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(11px); opacity: 0; }
+    }
+    @keyframes dvLubDub {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.22); }
+      26% { transform: scale(0.98); }
+      38% { transform: scale(1.14); }
+      52% { transform: scale(1); }
+    }
+    @keyframes dvStrainPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes dvEcgTrace {
+      0% { stroke-dashoffset: 1100; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes dvDotTravel {
+      0% { transform: translateX(0px); opacity: 0.95; }
+      92% { opacity: 1; }
+      100% { transform: translateX(700px); opacity: 0.2; }
+    }
+    @keyframes dvTearGlisten {
+      0%, 100% { opacity: 0.72; transform: translateY(0px); }
+      50% { opacity: 1; transform: translateY(1.8px); }
+    }
+
+    .dv-ghibli-breathe { animation: dvGhibliBreathe 4.2s ease-in-out infinite; }
+    .dv-ghibli-breathe-slow { animation: dvGhibliBreathe 4.8s ease-in-out 0.6s infinite; }
+    .dv-ghibli-breathe-heavy { animation: dvGhibliBreatheHeavy 5.1s ease-in-out infinite; }
+    .dv-cloud-a { animation: dvCloudDriftLeft 9s ease-in-out infinite; }
+    .dv-cloud-b { animation: dvCloudDriftRight 10.5s ease-in-out infinite; }
+    .dv-mote-a { animation: dvMoteFloat 5s ease-in-out infinite; }
+    .dv-mote-b { animation: dvMoteFloat 6.2s ease-in-out 1.4s infinite; }
+    .dv-mote-c { animation: dvMoteFloat 4.6s ease-in-out 0.7s infinite; }
+    .dv-ghost-left { animation: dvGhostDrift 4.4s ease-in-out infinite; }
+    .dv-ghost-right { animation: dvGhostDrift 4.4s ease-in-out 1.8s infinite; }
+    .dv-ghibli-tear { animation: dvTearGlisten 2.8s ease-in-out infinite; }
+
+    .dv-ghibli-lubdub {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: dvLubDub 1.15s ease-in-out infinite;
+    }
+    .dv-ghibli-heart-strain {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: dvStrainPulse 0.9s ease-in-out infinite;
+    }
+    .dv-ecg-sweep-normal {
+      stroke-dasharray: 1100;
+      stroke-dashoffset: 1100;
+      animation: dvEcgTrace 2.6s linear infinite;
+    }
+    .dv-ecg-sweep-stress {
+      stroke-dasharray: 1100;
+      stroke-dashoffset: 1100;
+      animation: dvEcgTrace 1.55s linear infinite;
+    }
+    .dv-flat-dot-sweep {
+      animation: dvDotTravel 2.1s linear infinite;
+    }
+
+    #dv-bg-right-wave-stress,
+    #dv-bg-right-wave-flat,
+    #dv-burnout-halo {
+      transition: opacity 0.55s ease;
+    }
+
+    .dv-stage-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 560px;
+      max-height: 36vh;
+      display: block;
+    }
+
+    @media (min-width: 640px) {
+      .dv-stage-svg { max-height: 40vh; }
+      .dv-caption-card { padding: 1.05rem 1.45rem; }
+    }
+    @media (min-width: 1024px) {
+      .dv-stage-svg { max-height: 44vh; }
+    }
+
+    /* Respect reduced-motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .page-view.is-active,
+      .anim-ecg-1, .anim-ecg-2, .anim-ecg-3, .anim-ecg-4, .anim-monitor-halo, .anim-sleep-breath,
+      .nurse-torso, .nurse-head, .nurse-eyes, .nurse-badge,
+      .nurse-skirt, .nurse-shadow, .nurse-halo, .nurse-sigh-puff,
+      .dv-ghibli-breathe, .dv-ghibli-breathe-slow, .dv-ghibli-breathe-heavy,
+      .dv-cloud-a, .dv-cloud-b, .dv-mote-a, .dv-mote-b, .dv-mote-c,
+      .dv-ghost-left, .dv-ghost-right, .dv-ghibli-tear, .dv-ghibli-lubdub,
+      .dv-ghibli-heart-strain, .dv-ecg-sweep-normal, .dv-ecg-sweep-stress,
+      .dv-flat-dot-sweep, #dv-nurse-sweat-drop {
+        animation: none !important;
+        transform: none !important;
+      }
+      .scroll-top-btn, .dock-home-btn, .dock-item,
+      .nurse-head-bow, .nurse-eyes-wrap,
+      .dv-graphic-scene, .dv-caption-card, .dv-side-toggle-btn { transition: none !important; }
+    }
+
+    @media (min-width: 768px) {
+      .scroll-top-btn {
+        right: 1.75rem;
+        bottom: calc(var(--dock-height) + 1.4rem);
+      }
+    }
+  </style>
+</head>
+<body class="bg-navy text-white antialiased selection:bg-crimson selection:text-white">
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <main id="main-content" class="relative min-h-screen w-full">
+
+    <!-- ================================================================
+         SECTION 1: HOME (Title -> Nurse -> Pull Quote -> 3 Section Links)
+         ================================================================ -->
+    <section
+      id="view-home"
+      data-view="home"
+      aria-labelledby="home-heading"
+      class="page-view is-active relative w-full overflow-x-clip"
+    >
+      <!-- Full-bleed Cartoon Hospital Patient Ward Background: Beds Facing Each Other Across Aisle -->
+      <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <svg
+          class="h-full w-full object-cover"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <!-- Night ward wall & floor gradients -->
+            <linearGradient id="wardBackWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2D425F" />
+              <stop offset="100%" stop-color="#22344E" />
+            </linearGradient>
+            <linearGradient id="wardLeftWall" x1="0" y1="0" x2="1" y2="0.3">
+              <stop offset="0%" stop-color="#3A5476" />
+              <stop offset="100%" stop-color="#293F5D" />
+            </linearGradient>
+            <linearGradient id="wardRightWall" x1="0" y1="0" x2="1" y2="0.3">
+              <stop offset="0%" stop-color="#293F5D" />
+              <stop offset="100%" stop-color="#3A5476" />
+            </linearGradient>
+            <linearGradient id="wardFloorGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3B5272" />
+              <stop offset="100%" stop-color="#22334C" />
+            </linearGradient>
+            <!-- Soft glowing halo cast by wall-mounted vital monitors -->
+            <radialGradient id="monitorGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#9BE8C5" stop-opacity="0.34" />
+              <stop offset="55%" stop-color="#76C2B8" stop-opacity="0.12" />
+              <stop offset="100%" stop-color="#2A405E" stop-opacity="0" />
+            </radialGradient>
+            <!-- Subtle center readability scrim keeping foreground text crisp while showing beds -->
+            <radialGradient id="softCenterScrim" cx="50%" cy="46%" r="36%">
+              <stop offset="0%" stop-color="#0A1628" stop-opacity="0.36" />
+              <stop offset="68%" stop-color="#0A1628" stop-opacity="0.12" />
+              <stop offset="100%" stop-color="#0A1628" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- 1. SYMMETRIC HOSPITAL WARD ARCHITECTURE (One-Point Perspective Aisle) -->
+          <!-- Ceiling plane -->
+          <polygon points="0,0 1440,0 960,92 480,92" fill="#233650" stroke="#0A1628" stroke-width="3" />
+          <polygon points="620,18 820,18 796,42 644,42" fill="#DCE9F6" fill-opacity="0.35" stroke="#0A1628" stroke-width="2" />
+          <polygon points="660,62 780,62 768,76 672,76" fill="#DCE9F6" fill-opacity="0.24" stroke="#0A1628" stroke-width="1.8" />
+
+          <!-- Back corridor wall with double ward doors & observation windows -->
+          <rect x="480" y="92" width="480" height="328" fill="url(#wardBackWall)" stroke="#0A1628" stroke-width="3.2" />
+          <g stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round">
+            <rect x="506" y="118" width="132" height="92" fill="#182A42" />
+            <rect x="802" y="118" width="132" height="92" fill="#182A42" />
+            <polygon points="524,118 560,118 532,210 506,210" fill="#FFFFFF" fill-opacity="0.04" stroke="none" />
+            <polygon points="820,118 856,118 828,210 802,210" fill="#FFFFFF" fill-opacity="0.04" stroke="none" />
+            <!-- Center double ward doors -->
+            <rect x="656" y="182" width="128" height="238" fill="#324A6B" />
+            <line x1="720" y1="182" x2="720" y2="420" stroke="#0A1628" stroke-width="3" />
+            <rect x="672" y="208" width="32" height="88" rx="4" fill="#182A42" />
+            <rect x="736" y="208" width="32" height="88" rx="4" fill="#182A42" />
+            <rect x="699" y="318" width="9" height="26" rx="2" fill="#B8C8D9" />
+            <rect x="732" y="318" width="9" height="26" rx="2" fill="#B8C8D9" />
+            <!-- Subtle ward cross sign above doors -->
+            <rect x="696" y="140" width="48" height="24" rx="5" fill="#C62828" />
+            <path d="M718,145 H722 V150 H727 V154 H722 V159 H718 V154 H713 V150 H718 Z" fill="#FFFFFF" stroke="none" />
+          </g>
+
+          <!-- Left angled ward wall & medical gas rail -->
+          <polygon points="0,0 480,92 480,420 0,740" fill="url(#wardLeftWall)" stroke="#0A1628" stroke-width="3.2" />
+          <polygon points="0,256 480,176 480,202 0,292" fill="#4B6587" stroke="#0A1628" stroke-width="2.6" />
+          <line x1="0" y1="274" x2="480" y2="189" stroke="#0A1628" stroke-opacity="0.35" stroke-width="2" />
+
+          <!-- Right angled ward wall & medical gas rail -->
+          <polygon points="1440,0 960,92 960,420 1440,740" fill="url(#wardRightWall)" stroke="#0A1628" stroke-width="3.2" />
+          <polygon points="1440,256 960,176 960,202 1440,292" fill="#4B6587" stroke="#0A1628" stroke-width="2.6" />
+          <line x1="1440" y1="274" x2="960" y2="189" stroke="#0A1628" stroke-opacity="0.35" stroke-width="2" />
+
+          <!-- Ward corner vertical pillars -->
+          <rect x="472" y="92" width="14" height="330" fill="#1D2F48" stroke="#0A1628" stroke-width="2.8" />
+          <rect x="954" y="92" width="14" height="330" fill="#1D2F48" stroke="#0A1628" stroke-width="2.8" />
+
+          <!-- Perspective tiled hospital ward aisle floor -->
+          <polygon points="0,740 480,420 960,420 1440,740 1440,900 0,900" fill="url(#wardFloorGrad)" stroke="#0A1628" stroke-width="3" />
+          <g stroke="#0A1628" stroke-opacity="0.18" stroke-width="2">
+            <line x1="595" y1="420" x2="420" y2="900" />
+            <line x1="845" y1="420" x2="1020" y2="900" />
+            <line x1="270" y1="548" x2="1170" y2="548" />
+            <line x1="70" y1="680" x2="1370" y2="680" />
+          </g>
+
+          <!-- 2. FOUR WALL-MOUNTED VITAL SIGNS / ECG MONITORS -->
+          <circle class="anim-monitor-halo" cx="394" cy="190" r="80" fill="url(#monitorGlow)" />
+          <circle class="anim-monitor-halo" cx="250" cy="256" r="112" fill="url(#monitorGlow)" />
+          <circle class="anim-monitor-halo" cx="1046" cy="190" r="80" fill="url(#monitorGlow)" />
+          <circle class="anim-monitor-halo" cx="1190" cy="256" r="112" fill="url(#monitorGlow)" />
+
+          <!-- Left-Back Monitor (above Bed 1L) -->
+          <g stroke="#0A1628" stroke-width="2.6" stroke-linejoin="round">
+            <rect x="330" y="208" width="20" height="34" rx="3" fill="#B5C5D8" />
+            <ellipse cx="340" cy="225" rx="4" ry="5.5" fill="#2A3E5B" />
+            <path d="M370,224 C366,256 342,258 340,242" fill="none" stroke="#0A1628" stroke-width="2.2" />
+            <polygon points="432,146 358,156 358,232 432,218" fill="#182436" />
+            <polygon points="438,148 364,158 364,232 438,218" fill="#B8C8D9" />
+            <polygon points="430,156 372,164 372,222 430,211" fill="#274048" />
+            <polyline
+              class="anim-ecg-1"
+              points="375,192 387,191 392,180 397,200 402,172 407,204 413,189 427,187"
+              fill="none"
+              stroke="#86F0B4"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <text x="408" y="209" fill="#D9F9E6" stroke="none" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">74</text>
+          </g>
+
+          <!-- Left-Front Monitor (above Bed 2L) -->
+          <g stroke="#0A1628" stroke-width="3" stroke-linejoin="round">
+            <rect x="316" y="252" width="24" height="42" rx="4" fill="#B5C5D8" />
+            <ellipse cx="328" cy="273" rx="5" ry="7.5" fill="#2A3E5B" />
+            <path d="M286,304 C294,338 324,334 328,294" fill="none" stroke="#0A1628" stroke-width="2.6" />
+            <polygon points="300,192 184,210 184,328 300,304" fill="#182436" />
+            <polygon points="308,194 192,212 192,328 308,304" fill="#CEDCEB" />
+            <polygon points="298,205 202,220 202,314 298,293" fill="#274048" />
+            <polyline
+              class="anim-ecg-4"
+              points="208,268 228,265 235,248 242,282 251,236 259,288 267,260 293,255"
+              fill="none"
+              stroke="#86F0B4"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+            <text x="270" y="286" fill="#D9F9E6" stroke="none" font-family="Inter, sans-serif" font-size="13.5" font-weight="700">70</text>
+          </g>
+
+          <!-- Right-Back Monitor (above Bed 1R) -->
+          <g stroke="#0A1628" stroke-width="2.6" stroke-linejoin="round">
+            <rect x="1090" y="208" width="20" height="34" rx="3" fill="#B5C5D8" />
+            <ellipse cx="1100" cy="225" rx="4" ry="5.5" fill="#2A3E5B" />
+            <path d="M1070,224 C1074,256 1098,258 1100,242" fill="none" stroke="#0A1628" stroke-width="2.2" />
+            <polygon points="1008,146 1082,156 1082,232 1008,218" fill="#182436" />
+            <polygon points="1002,148 1076,158 1076,232 1002,218" fill="#B8C8D9" />
+            <polygon points="1010,156 1068,164 1068,222 1010,211" fill="#274048" />
+            <polyline
+              class="anim-ecg-2"
+              points="1014,187 1027,189 1032,178 1037,199 1043,172 1048,203 1054,191 1065,193"
+              fill="none"
+              stroke="#86F0B4"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <text x="1046" y="211" fill="#D9F9E6" stroke="none" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">68</text>
+          </g>
+
+          <!-- Right-Front Monitor (above Bed 2R) -->
+          <g stroke="#0A1628" stroke-width="3" stroke-linejoin="round">
+            <rect x="1100" y="252" width="24" height="42" rx="4" fill="#B5C5D8" />
+            <ellipse cx="1112" cy="273" rx="5" ry="7.5" fill="#2A3E5B" />
+            <path d="M1154,304 C1146,338 1116,334 1112,294" fill="none" stroke="#0A1628" stroke-width="2.6" />
+            <polygon points="1140,192 1256,210 1256,328 1140,304" fill="#182436" />
+            <polygon points="1132,194 1248,212 1248,328 1132,304" fill="#CEDCEB" />
+            <polygon points="1142,205 1238,220 1238,314 1142,293" fill="#274048" />
+            <polyline
+              class="anim-ecg-3"
+              points="1148,255 1170,259 1178,243 1186,278 1195,234 1204,286 1212,264 1232,268"
+              fill="none"
+              stroke="#86F0B4"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+            <text x="1210" y="299" fill="#D9F9E6" stroke="none" font-family="Inter, sans-serif" font-size="13.5" font-weight="700">72</text>
+          </g>
+
+          <!-- 3. FACING PAIRS OF HOSPITAL BEDS (Left Side Facing Right <-> Right Side Facing Left) -->
+
+          <!-- BACK PAIR — LEFT BED (1L: Patient head near x=425, facing right) -->
+          <g id="patient-bed-1-left" transform="translate(1440, 0) scale(-1, 1)" stroke="#0A1628" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(-45, -8)">
+              <polygon points="824,528 1164,528 1164,456 856,456" fill="#0A1628" fill-opacity="0.34" stroke="none" />
+              <path d="M1032,328 Q1032,312 1048,318 L1152,360 Q1168,366 1168,384 L1168,520 L1032,452 Z" fill="#5A7290" />
+              <path d="M1044,334 L1154,378 L1154,490 L1044,436 Z" fill="#324866" />
+              <polygon points="846,472 1034,404 1164,456 1164,520 846,520" fill="#6F89A8" />
+              <path d="M994,380 Q1054,344 1134,382 Q1142,404 1110,428 L1038,448 Q998,430 994,380 Z" fill="#DCE7F3" />
+              <path d="M1024,412 Q1076,396 1114,422" fill="none" stroke="#8FA8C4" stroke-width="2.4" />
+              <g class="anim-sleep-breath" style="animation-delay: -0.6s;">
+                <path d="M954,408 Q996,390 1042,410 Q1058,430 1032,462 L948,462 Z" fill="#2A75AE" />
+                <path d="M1022,404 L1048,388 L1062,410 L1034,424 Z" fill="#DDA68C" />
+                <path d="M1038,358 Q1076,336 1106,364 Q1112,394 1086,410 Q1064,416 1044,400 Z" fill="#472B1F" />
+                <path d="M1032,372 Q1042,348 1076,358 Q1094,372 1082,398 Q1064,414 1042,402 Q1028,392 1032,372 Z" fill="#F0BFA6" />
+                <path d="M1046,356 Q1072,348 1090,368 Q1086,386 1078,384 Q1074,366 1046,356 Z" fill="#472B1F" />
+                <path d="M1048,374 Q1054,378 1060,375" fill="none" stroke="#0A1628" stroke-width="2.2" />
+                <path d="M1066,380 Q1072,384 1077,381" fill="none" stroke="#0A1628" stroke-width="2.2" />
+                <path d="M1055,386 Q1058,390 1062,388" fill="none" stroke="#0A1628" stroke-width="1.8" />
+                <path d="M1049,396 Q1055,399 1060,396" fill="none" stroke="#0A1628" stroke-width="2" />
+              </g>
+              <path d="M846,422 Q916,408 972,398 Q1010,392 1034,414 L1054,514 L846,514 Z" fill="#C8D7E8" />
+              <path d="M846,468 Q946,462 1054,458 L1054,514 L846,514 Z" fill="#9BB3CC" />
+              <path d="M962,400 Q1002,422 1018,512" fill="none" stroke="#0A1628" stroke-width="2.8" />
+              <path d="M812,382 Q814,370 826,376 L864,432 L864,534 Q850,540 840,528 L812,462 Z" fill="#5A7290" />
+              <path d="M812,382 L826,400 L826,492 L812,462 Z" fill="#182538" />
+            </g>
+          </g>
+
+          <!-- BACK PAIR — RIGHT BED (1R: Patient head near x=1015, facing left) -->
+          <g id="patient-bed-1-right" stroke="#0A1628" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(-45, -8)">
+              <polygon points="824,528 1164,528 1164,456 856,456" fill="#0A1628" fill-opacity="0.34" stroke="none" />
+              <path d="M1032,328 Q1032,312 1048,318 L1152,360 Q1168,366 1168,384 L1168,520 L1032,452 Z" fill="#5A7290" />
+              <path d="M1044,334 L1154,378 L1154,490 L1044,436 Z" fill="#324866" />
+              <polygon points="846,472 1034,404 1164,456 1164,520 846,520" fill="#6F89A8" />
+              <path d="M994,380 Q1054,344 1134,382 Q1142,404 1110,428 L1038,448 Q998,430 994,380 Z" fill="#DCE7F3" />
+              <path d="M1024,412 Q1076,396 1114,422" fill="none" stroke="#8FA8C4" stroke-width="2.4" />
+              <g class="anim-sleep-breath" style="animation-delay: -1.9s;">
+                <path d="M954,408 Q996,390 1042,410 Q1058,430 1032,462 L948,462 Z" fill="#256E9E" />
+                <path d="M1022,404 L1048,388 L1062,410 L1034,424 Z" fill="#D59D82" />
+                <path d="M1040,360 Q1074,340 1102,364 Q1106,390 1084,408 Q1064,414 1044,400 Z" fill="#2D1D16" />
+                <path d="M1032,372 Q1042,348 1076,358 Q1094,372 1082,398 Q1064,414 1042,402 Q1028,392 1032,372 Z" fill="#E4AE92" />
+                <path d="M1046,356 Q1072,348 1090,366 Q1086,382 1078,380 Q1074,364 1046,356 Z" fill="#2D1D16" />
+                <path d="M1048,374 Q1054,378 1060,375" fill="none" stroke="#0A1628" stroke-width="2.2" />
+                <path d="M1066,380 Q1072,384 1077,381" fill="none" stroke="#0A1628" stroke-width="2.2" />
+                <path d="M1055,386 Q1058,390 1062,388" fill="none" stroke="#0A1628" stroke-width="1.8" />
+                <path d="M1049,396 Q1055,399 1060,396" fill="none" stroke="#0A1628" stroke-width="2" />
+              </g>
+              <path d="M846,422 Q916,408 972,398 Q1010,392 1034,414 L1054,514 L846,514 Z" fill="#C4D4E5" />
+              <path d="M846,468 Q946,462 1054,458 L1054,514 L846,514 Z" fill="#9BB3CC" />
+              <path d="M962,400 Q1002,422 1018,512" fill="none" stroke="#0A1628" stroke-width="2.8" />
+              <path d="M812,382 Q814,370 826,376 L864,432 L864,534 Q850,540 840,528 L812,462 Z" fill="#5A7290" />
+              <path d="M812,382 L826,400 L826,492 L812,462 Z" fill="#182538" />
+            </g>
+          </g>
+
+          <!-- FRONT PAIR — LEFT BED (2L: Patient head near x=290, facing right) -->
+          <g id="patient-bed-2-left" transform="translate(1440, 0) scale(-1, 1)" stroke="#0A1628" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(1285, 595)">
+              <polygon points="0,42 120,0 165,24 165,165 0,185" fill="#465F7F" />
+              <polygon points="0,42 120,0 165,24 45,66" fill="#6F89A8" />
+              <line x1="8" y1="108" x2="155" y2="80" stroke="#0A1628" stroke-width="2.5" />
+              <rect x="64" y="6" width="22" height="32" rx="4" fill="#DCE7F3" />
+            </g>
+            <g transform="translate(-140, 12)">
+              <polygon points="940,784 1425,784 1425,658 985,658" fill="#0A1628" fill-opacity="0.42" stroke="none" />
+              <path d="M1248,476 Q1248,448 1280,458 L1412,508 Q1432,516 1432,542 L1432,742 L1248,656 Z" fill="#5A7290" />
+              <path d="M1264,484 L1414,542 L1414,696 L1264,622 Z" fill="#324866" />
+              <polygon points="975,700 1252,598 1424,664 1424,768 975,776" fill="#6F89A8" />
+              <path d="M1200,554 Q1284,500 1396,554 Q1408,588 1364,622 L1264,656 Q1206,630 1200,554 Z" fill="#E0EBF6" />
+              <path d="M1244,598 Q1318,576 1378,614" fill="none" stroke="#8FA8C4" stroke-width="3" />
+              <g class="anim-sleep-breath" style="animation-delay: -2.8s;">
+                <path d="M1134,598 Q1194,572 1260,602 Q1286,632 1246,684 L1126,684 Z" fill="#2A75AE" />
+                <path d="M1214,652 L1244,636 L1264,668 L1224,688 Z" fill="#E8B49A" />
+                <path d="M1240,590 L1278,566 L1300,598 L1256,618 Z" fill="#DDA68C" />
+                <path d="M1254,522 Q1312,488 1358,530 Q1368,576 1332,600 Q1300,610 1268,586 Z" fill="#4A2E20" />
+                <path d="M1248,544 Q1266,506 1318,522 Q1344,544 1326,582 Q1298,606 1264,586 Q1242,570 1248,544 Z" fill="#F0BFA6" />
+                <path d="M1270,518 Q1312,508 1340,536 Q1334,562 1322,560 Q1316,534 1270,518 Z" fill="#4A2E20" />
+                <path d="M1272,540 Q1283,534 1293,540" fill="none" stroke="#4A2E20" stroke-width="2.5" />
+                <path d="M1302,548 Q1312,546 1320,554" fill="none" stroke="#4A2E20" stroke-width="2.5" />
+                <path d="M1274,550 Q1283,556 1292,552" fill="none" stroke="#0A1628" stroke-width="2.8" />
+                <path d="M1302,560 Q1311,566 1319,562" fill="none" stroke="#0A1628" stroke-width="2.8" />
+                <path d="M1285,568 Q1290,574 1296,571" fill="none" stroke="#0A1628" stroke-width="2.3" />
+                <path d="M1274,582 Q1284,586 1293,582" fill="none" stroke="#0A1628" stroke-width="2.5" />
+              </g>
+              <path d="M975,628 Q1068,610 1152,584 Q1206,572 1244,606 L1276,762 L975,766 Z" fill="#CCDCEB" />
+              <path d="M975,696 Q1120,688 1276,680 L1276,762 L975,766 Z" fill="#9BB3CC" />
+              <path d="M1136,588 Q1196,620 1222,758" fill="none" stroke="#0A1628" stroke-width="3.2" />
+              <path d="M930,554 Q932,538 950,548 L1008,640 L1008,794 Q988,804 974,786 L930,680 Z" fill="#5A7290" />
+              <path d="M930,554 L950,582 L950,726 L930,680 Z" fill="#182538" />
+            </g>
+          </g>
+
+          <!-- FRONT PAIR — RIGHT BED (2R: Patient head near x=1150, facing left) -->
+          <g id="patient-bed-2-right" stroke="#0A1628" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(1285, 595)">
+              <polygon points="0,42 120,0 165,24 165,165 0,185" fill="#465F7F" />
+              <polygon points="0,42 120,0 165,24 45,66" fill="#6F89A8" />
+              <line x1="8" y1="108" x2="155" y2="80" stroke="#0A1628" stroke-width="2.5" />
+              <rect x="64" y="6" width="22" height="32" rx="4" fill="#DCE7F3" />
+            </g>
+            <g transform="translate(-140, 12)">
+              <polygon points="940,784 1425,784 1425,658 985,658" fill="#0A1628" fill-opacity="0.42" stroke="none" />
+              <path d="M1248,476 Q1248,448 1280,458 L1412,508 Q1432,516 1432,542 L1432,742 L1248,656 Z" fill="#5A7290" />
+              <path d="M1264,484 L1414,542 L1414,696 L1264,622 Z" fill="#324866" />
+              <polygon points="975,700 1252,598 1424,664 1424,768 975,776" fill="#6F89A8" />
+              <path d="M1200,554 Q1284,500 1396,554 Q1408,588 1364,622 L1264,656 Q1206,630 1200,554 Z" fill="#E0EBF6" />
+              <path d="M1244,598 Q1318,576 1378,614" fill="none" stroke="#8FA8C4" stroke-width="3" />
+              <g class="anim-sleep-breath" style="animation-delay: -3.8s;">
+                <path d="M1134,598 Q1194,572 1260,602 Q1286,632 1246,684 L1126,684 Z" fill="#2A75AE" />
+                <path d="M1214,652 L1244,636 L1264,668 L1224,688 Z" fill="#E3AC92" />
+                <path d="M1240,590 L1278,566 L1300,598 L1256,618 Z" fill="#DDA68C" />
+                <path d="M1258,524 Q1314,492 1358,532 Q1364,574 1330,596 Q1300,606 1268,586 Z" fill="#3B241B" />
+                <path d="M1248,544 Q1266,506 1318,522 Q1344,544 1326,582 Q1298,606 1264,586 Q1242,570 1248,544 Z" fill="#EBB89F" />
+                <path d="M1270,518 Q1312,508 1340,536 Q1334,562 1322,560 Q1316,534 1270,518 Z" fill="#3B241B" />
+                <path d="M1272,540 Q1283,534 1293,540" fill="none" stroke="#3B241B" stroke-width="2.5" />
+                <path d="M1302,548 Q1312,546 1320,554" fill="none" stroke="#3B241B" stroke-width="2.5" />
+                <path d="M1274,550 Q1283,556 1292,552" fill="none" stroke="#0A1628" stroke-width="2.8" />
+                <path d="M1302,560 Q1311,566 1319,562" fill="none" stroke="#0A1628" stroke-width="2.8" />
+                <path d="M1285,568 Q1290,574 1296,571" fill="none" stroke="#0A1628" stroke-width="2.3" />
+                <path d="M1274,582 Q1284,586 1293,582" fill="none" stroke="#0A1628" stroke-width="2.5" />
+              </g>
+              <path d="M975,628 Q1068,610 1152,584 Q1206,572 1244,606 L1276,762 L975,766 Z" fill="#CCDCEB" />
+              <path d="M975,696 Q1120,688 1276,680 L1276,762 L975,766 Z" fill="#9BB3CC" />
+              <path d="M1136,588 Q1196,620 1222,758" fill="none" stroke="#0A1628" stroke-width="3.2" />
+              <path d="M930,554 Q932,538 950,548 L1008,640 L1008,794 Q988,804 974,786 L930,680 Z" fill="#5A7290" />
+              <path d="M930,554 L950,582 L950,726 L930,680 Z" fill="#182538" />
+            </g>
+          </g>
+
+          <!-- Soft center vignette for comfortable foreground legibility -->
+          <rect width="1440" height="900" fill="url(#softCenterScrim)" />
+        </svg>
+
+        <!-- Gentle mobile-only vertical tint so text stays readable on narrow screens -->
+        <div class="absolute inset-0 bg-gradient-to-b from-navy/50 via-navy/25 to-navy/75 lg:hidden"></div>
+      </div>
+
+      <!-- Concise Stacked Homepage Content (Title -> Nurse -> Pull Quote -> 3 Section Cards) -->
+      <div class="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-5 pt-4 sm:px-8 sm:pt-5 content-safe-bottom">
+
+        <!-- 1. MAIN TITLE -->
+        <header class="w-full max-w-3xl rounded-2xl bg-navy/85 px-4 py-3 text-center backdrop-blur-md ring-1 ring-white/20 shadow-xl sm:px-6 sm:py-3.5">
+          <h1
+            id="home-heading"
+            class="text-2xl font-extrabold tracking-tight text-white leading-tight sm:text-4xl lg:text-[2.6rem]"
+          >
+            <span class="text-crimson">Declining</span> Rates of Nurses in Malaysian Hospitals
+          </h1>
+        </header>
+
+        <!-- 2. ANIMATED WEARY NURSE DIRECTLY BELOW THE TITLE -->
+        <div class="mt-2.5 flex w-full justify-center sm:mt-3">
+          <div
+            id="nurse-stage"
+            role="button"
+            tabindex="0"
+            aria-label="Tired Malaysian nurse standing in the patient ward after a long shift. Hover or tap to sigh."
+            class="relative w-full max-w-[190px] select-none rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:max-w-[215px] lg:max-w-[230px]"
+          >
+            <svg
+              class="h-auto w-full drop-shadow-2xl"
+              viewBox="0 0 360 480"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <radialGradient id="nurseBackdropGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#0A1628" stop-opacity="0.58" />
+                  <stop offset="62%" stop-color="#C62828" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#0A1628" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <circle
+                class="nurse-halo"
+                style="transform-origin: 180px 250px;"
+                cx="180"
+                cy="250"
+                r="156"
+                fill="url(#nurseBackdropGlow)"
+              />
+
+              <ellipse
+                class="nurse-shadow"
+                style="transform-origin: 180px 447px;"
+                cx="180"
+                cy="447"
+                rx="78"
+                ry="12"
+                fill="#0A1628"
+                fill-opacity="0.72"
+              />
+
+              <!-- Work Tote Bag resting beside her -->
+              <g transform="translate(246, 386)">
+                <path d="M13,8 C13,-14 39,-14 39,8" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M13,8 C13,-14 39,-14 39,8" fill="none" stroke="#0A1628" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+                <rect x="24" y="-6" width="18" height="18" rx="2" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.2" transform="rotate(9 33 3)" />
+                <path d="M2,8 L50,8 L54,55 Q54,61 48,61 L4,61 Q-2,61 -2,55 Z" fill="#C62828" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                <line x1="3" y1="20" x2="49" y2="20" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2" />
+              </g>
+
+              <!-- LEGS & NURSING SHOES -->
+              <g>
+                <path d="M150,350 L174,350 L171,428 L151,428 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                <path d="M185,350 L209,350 L208,428 L187,428 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                <path d="M150,424 Q147,435 134,439 Q124,443 134,448 Q158,450 173,441 Q176,432 172,424 Q161,433 150,424 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                <path d="M132,445 Q154,448 172,440" stroke="#C62828" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                <path d="M187,424 Q183,438 186,446 Q194,452 211,447 Q218,441 210,424 Q198,433 187,424 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                <path d="M187,444 Q200,450 212,444" stroke="#C62828" stroke-width="2.6" stroke-linecap="round" fill="none" />
+              </g>
+
+              <!-- LOWER DRESS SKIRT -->
+              <g class="nurse-skirt" style="transform-origin: 180px 256px;">
+                <path d="M141,254 L219,254 L236,365 Q180,378 124,365 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="3" stroke-linejoin="round" />
+                <path d="M214,256 L229,363 Q212,368 198,369 L200,256 Z" fill="#0A1628" fill-opacity="0.06" />
+                <line x1="176" y1="254" x2="176" y2="371" stroke="#0A1628" stroke-width="2.2" />
+                <line x1="184" y1="254" x2="184" y2="371" stroke="#0A1628" stroke-width="2.2" />
+                <path d="M128,274 L154,274 L154,306 Q154,312 148,312 L134,312 Q128,312 128,306 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.4" />
+                <rect x="128" y="274" width="26" height="8" rx="1.5" fill="#C62828" stroke="#0A1628" stroke-width="2" />
+                <path d="M206,274 L232,274 L232,306 Q232,312 226,312 L212,312 Q206,312 206,306 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.4" />
+                <rect x="206" y="274" width="26" height="8" rx="1.5" fill="#C62828" stroke="#0A1628" stroke-width="2" />
+              </g>
+
+              <!-- UPPER BODY, ARMS & DROOPING HEAD -->
+              <g class="nurse-torso" style="transform-origin: 180px 258px;">
+                <path d="M133,169 Q180,154 227,169 L219,256 L141,256 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="3" stroke-linejoin="round" />
+                <path d="M214,171 L221,255 L204,255 L204,174 Z" fill="#0A1628" fill-opacity="0.06" />
+                <line x1="176" y1="196" x2="176" y2="256" stroke="#0A1628" stroke-width="2.2" />
+                <line x1="184" y1="196" x2="184" y2="256" stroke="#0A1628" stroke-width="2.2" />
+                <circle cx="180" cy="212" r="2.2" fill="#C62828" />
+                <circle cx="180" cy="232" r="2.2" fill="#C62828" />
+                <circle cx="180" cy="250" r="2.2" fill="#C62828" />
+                <line x1="194" y1="198" x2="215" y2="198" stroke="#C62828" stroke-width="3.2" stroke-linecap="round" />
+
+                <!-- Stethoscope -->
+                <path d="M158,166 C148,191 153,206 162,212" fill="none" stroke="#C62828" stroke-width="4" stroke-linecap="round" />
+                <path d="M202,166 C210,183 206,195 200,199" fill="none" stroke="#C62828" stroke-width="4" stroke-linecap="round" />
+                <circle cx="163" cy="214" r="7.2" fill="#0A1628" />
+                <circle cx="163" cy="214" r="4" fill="#FFFFFF" />
+
+                <!-- Swinging ID badge -->
+                <g class="nurse-badge" style="transform-origin: 204px 199px;">
+                  <rect x="200" y="196" width="8" height="6" rx="1.5" fill="#0A1628" />
+                  <rect x="195" y="203" width="18" height="23" rx="3" fill="#FFFFFF" stroke="#0A1628" stroke-width="2" />
+                  <rect x="198.5" y="207" width="11" height="5" rx="1" fill="#C62828" />
+                  <line x1="199" y1="216" x2="209" y2="216" stroke="#C62828" stroke-opacity="0.6" stroke-width="1.8" stroke-linecap="round" />
+                  <line x1="199" y1="221" x2="206" y2="221" stroke="#0A1628" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" />
+                </g>
+
+                <!-- Collar -->
+                <path d="M161,158 L180,196 L151,184 L156,164 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.6" stroke-linejoin="round" />
+                <path d="M199,158 L180,196 L209,184 L204,164 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.6" stroke-linejoin="round" />
+
+                <!-- Arms folded softly in front -->
+                <g>
+                  <path d="M134,170 Q114,183 111,218 L134,221 L141,188 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                  <path d="M111,212 L134,215 L133,222 L110,219 Z" fill="#C62828" stroke="#0A1628" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M114,220 Q111,248 131,269 L167,290 L175,277 L141,254 Q130,242 132,222 Z" fill="#F2C3AA" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                </g>
+                <g>
+                  <path d="M226,170 Q246,183 249,218 L226,221 L219,188 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                  <path d="M249,212 L226,215 L227,222 L250,219 Z" fill="#C62828" stroke="#0A1628" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M246,220 Q249,248 229,269 L193,290 L185,277 L219,254 Q230,242 228,222 Z" fill="#F2C3AA" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                  <path d="M164,282 Q170,272 184,275 L196,283 Q200,293 190,301 Q176,308 165,299 Q160,291 164,282 Z" fill="#F2C3AA" stroke="#0A1628" stroke-width="2.6" stroke-linejoin="round" />
+                  <path d="M170,287 Q182,290 191,286" stroke="#0A1628" stroke-width="2" stroke-linecap="round" fill="none" />
+                  <path d="M170,294 Q181,297 189,293" stroke="#0A1628" stroke-width="2" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- Head & tired expression -->
+                <g class="nurse-head-bow" style="transform-origin: 180px 156px;">
+                  <g class="nurse-head" style="transform-origin: 180px 156px;">
+                    <rect x="169" y="138" width="22" height="34" rx="8" fill="#E6B298" stroke="#0A1628" stroke-width="2.8" />
+                    <ellipse cx="180" cy="150" rx="10" ry="5.5" fill="#0A1628" fill-opacity="0.14" />
+                    <circle cx="211" cy="130" r="16" fill="#3B241B" stroke="#0A1628" stroke-width="2.4" />
+                    <path d="M210,120 A10,10 0 0 1 221,128" fill="none" stroke="#C62828" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round" />
+                    <ellipse cx="144" cy="115" rx="7" ry="10.5" fill="#F2C3AA" stroke="#0A1628" stroke-width="2.6" />
+                    <ellipse cx="216" cy="115" rx="7" ry="10.5" fill="#F2C3AA" stroke="#0A1628" stroke-width="2.6" />
+                    <ellipse cx="180" cy="98" rx="37" ry="30" fill="#3B241B" stroke="#0A1628" stroke-width="2.4" />
+                    <path d="M148,100 Q148,146 180,150 Q212,146 212,100 Q212,72 180,72 Q148,72 148,100 Z" fill="#F2C3AA" stroke="#0A1628" stroke-width="2.8" />
+                    <path d="M144,106 Q142,71 180,66 Q218,71 216,106 Q201,88 180,78 Q159,88 144,106 Z" fill="#3B241B" stroke="#0A1628" stroke-width="2.2" />
+                    <path d="M150,90 Q144,108 148,125" fill="none" stroke="#3B241B" stroke-width="2.8" stroke-linecap="round" />
+
+                    <!-- Nurse Cap with crimson cross -->
+                    <g transform="rotate(-2.8 180 62)">
+                      <path d="M143,73 Q146,50 180,46 Q214,50 217,73 Q180,63 143,73 Z" fill="#FFFFFF" stroke="#0A1628" stroke-width="2.8" stroke-linejoin="round" />
+                      <path d="M146,69 Q180,59 214,69" fill="none" stroke="#C62828" stroke-width="4" stroke-linecap="round" />
+                      <path d="M178,51 H182 V55 H186 V59 H182 V63 H178 V59 H174 V55 H178 Z" fill="#C62828" />
+                    </g>
+
+                    <!-- Eyebrows & tired eyes -->
+                    <path d="M157,101.5 Q165,98.5 173,95.5" stroke="#0A1628" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                    <path d="M187,95.5 Q195,98.5 203,101.5" stroke="#0A1628" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                    <path d="M159.5,118.2 Q166,121.8 172.5,118.2" stroke="#0A1628" stroke-opacity="0.22" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                    <path d="M187.5,118.2 Q194,121.8 200.5,118.2" stroke="#0A1628" stroke-opacity="0.22" stroke-width="2.6" stroke-linecap="round" fill="none" />
+
+                    <g class="nurse-eyes-wrap" style="transform-origin: 180px 112.5px;">
+                      <g class="nurse-eyes" style="transform-origin: 180px 112.5px;">
+                        <ellipse cx="166" cy="112.5" rx="3.9" ry="4.5" fill="#0A1628" />
+                        <circle cx="165" cy="113.5" r="0.95" fill="#FFFFFF" opacity="0.7" />
+                        <path d="M160.5,107 H171.5 V111.7 Q166,110.2 160.5,112 Z" fill="#F2C3AA" />
+                        <path d="M160.5,112 Q166,110.2 171.5,111.6" stroke="#0A1628" stroke-width="2.1" stroke-linecap="round" fill="none" />
+
+                        <ellipse cx="194" cy="112.5" rx="3.9" ry="4.5" fill="#0A1628" />
+                        <circle cx="193" cy="113.5" r="0.95" fill="#FFFFFF" opacity="0.7" />
+                        <path d="M188.5,107 H199.5 V112 Q194,110.2 188.5,111.7 Z" fill="#F2C3AA" />
+                        <path d="M188.5,111.6 Q194,110.2 199.5,112" stroke="#0A1628" stroke-width="2.1" stroke-linecap="round" fill="none" />
+                      </g>
+                    </g>
+
+                    <!-- Nose, mouth & sigh puff -->
+                    <path d="M180,115 Q177,121.5 180,123.5 Q182,123.5 183.5,122" stroke="#0A1628" stroke-width="2.2" stroke-linecap="round" fill="none" />
+                    <path d="M170,136.5 Q180,129.8 190,136.5" stroke="#0A1628" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                    <g class="nurse-sigh-puff" style="transform-origin: 192px 134px;">
+                      <path d="M192,134 Q199,130 204,134 Q210,131 214,136 Q209,140 202,139 Q196,141 192,134 Z" fill="#FFFFFF" fill-opacity="0.48" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3. PULL QUOTE SPACE -->
+        <figure
+          aria-label="Pull quote space"
+          class="mt-2.5 w-full max-w-2xl rounded-2xl border-l-4 border-crimson bg-navy/85 p-3.5 backdrop-blur-md ring-1 ring-white/20 shadow-xl sm:p-4"
+        >
+          <div class="flex items-start gap-3">
+            <svg class="h-6 w-6 shrink-0 text-crimson" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path
+                d="M12.5 8C8 10.2 5.5 14.3 5.5 19.6V24H13.5V16H9.8C10 13.4 11.4 11.4 13.8 10.2L12.5 8ZM25 8C20.5 10.2 18 14.3 18 19.6V24H26V16H22.3C22.5 13.4 23.9 11.4 26.3 10.2L25 8Z"
+                fill="currentColor"
+              />
+            </svg>
+            <div class="w-full min-w-0">
+              <blockquote class="empty-slot-dark rounded-xl px-3.5 py-2 text-sm font-medium italic leading-relaxed text-white/90 sm:text-base">
+                <!-- INSERT PULL QUOTE TEXT HERE -->
+                [ Pull Quote Space ]
+              </blockquote>
+              <figcaption class="mt-1.5 text-xs font-medium text-white/75 sm:text-sm">
+                <!-- INSERT ATTRIBUTION / SOURCE HERE -->
+                — [ Quote Source ]
+              </figcaption>
+            </div>
+          </div>
+        </figure>
+
+        <!-- 4. CONCISE SECTION LINKS -->
+        <nav aria-label="Explore website sections" class="mt-3.5 w-full max-w-3xl sm:mt-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <button
+              type="button"
+              data-nav-target="articles"
+              class="group flex items-center justify-between gap-3 rounded-2xl border border-white/20 bg-navy/85 p-3.5 text-left backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-navy shadow-lg sm:flex-col sm:items-start sm:p-4"
+            >
+              <div class="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
+                <div class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson/35 text-white ring-1 ring-white/25">
+                  <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="8" y1="13" x2="16" y2="13" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-white sm:text-base">Articles</h2>
+                </div>
+              </div>
+              <span class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-crimson px-3 py-1.5 text-xs font-bold text-white group-hover:ring-2 group-hover:ring-white/70">
+                Read
+                <svg class="h-3 w-3 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-nav-target="mini-series"
+              class="group flex items-center justify-between gap-3 rounded-2xl border border-white/20 bg-navy/85 p-3.5 text-left backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-navy shadow-lg sm:flex-col sm:items-start sm:p-4"
+            >
+              <div class="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
+                <div class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson/35 text-white ring-1 ring-white/25">
+                  <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <polygon points="10 8 16 12 10 16 10 8" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-white sm:text-base">Mini Series</h2>
+                </div>
+              </div>
+              <span class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-crimson px-3 py-1.5 text-xs font-bold text-white group-hover:ring-2 group-hover:ring-white/70">
+                Watch
+                <svg class="h-3 w-3 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-nav-target="data-visualization"
+              class="group flex items-center justify-between gap-3 rounded-2xl border border-white/20 bg-navy/85 p-3.5 text-left backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-navy shadow-lg sm:flex-col sm:items-start sm:p-4"
+            >
+              <div class="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
+                <div class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson/35 text-white ring-1 ring-white/25">
+                  <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-white sm:text-base">Data</h2>
+                </div>
+              </div>
+              <span class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-crimson px-3 py-1.5 text-xs font-bold text-white group-hover:ring-2 group-hover:ring-white/70">
+                View
+                <svg class="h-3 w-3 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2: ARTICLES (2 concise slots)
+         ================================================================ -->
+    <section
+      id="view-articles"
+      data-view="articles"
+      aria-labelledby="articles-heading"
+      class="page-view w-full bg-navy content-safe-bottom"
+    >
+      <header class="sticky top-0 z-30 border-b border-white/20 bg-navy/95 backdrop-blur-md">
+        <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+          <div>
+            <h1 id="articles-heading" class="text-2xl font-extrabold tracking-tight text-white">Articles</h1>
+          </div>
+          <button
+            type="button"
+            data-nav-target="home"
+            aria-label="Back to Home"
+            class="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-navy px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white/60 hover:bg-crimson/30 sm:text-sm"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Home</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="mx-auto max-w-5xl space-y-5 px-4 pt-5 sm:px-8">
+        <article aria-labelledby="article-1-heading" class="overflow-hidden rounded-3xl bg-white text-navy shadow-2xl ring-1 ring-crimson/20">
+          <div class="border-b-2 border-crimson/15 px-5 py-4 sm:px-7 sm:py-5">
+            <span class="inline-block rounded-full bg-crimson px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">Article 01</span>
+            <h2 id="article-1-heading" class="mt-3 text-xl font-extrabold leading-tight sm:text-2xl">[ Insert Article 1 Heading ]</h2>
+            <p class="mt-1.5 text-base font-medium text-crimson">[ Insert Article 1 Subheading ]</p>
+            <p class="mt-2 text-xs font-medium text-navy/65 sm:text-sm">[ Author ] &bull; [ Date ]</p>
+          </div>
+          <div class="p-5 sm:p-7">
+            <div aria-label="Empty container for Article 1 body" class="empty-slot min-h-[180px] w-full rounded-2xl p-5">
+              <!-- PASTE ARTICLE 1 CONTENT HERE -->
+            </div>
+          </div>
+        </article>
+
+        <article aria-labelledby="article-2-heading" class="overflow-hidden rounded-3xl bg-white text-navy shadow-2xl ring-1 ring-crimson/20">
+          <div class="border-b-2 border-crimson/15 px-5 py-4 sm:px-7 sm:py-5">
+            <span class="inline-block rounded-full bg-crimson px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">Article 02</span>
+            <h2 id="article-2-heading" class="mt-3 text-xl font-extrabold leading-tight sm:text-2xl">[ Insert Article 2 Heading ]</h2>
+            <p class="mt-1.5 text-base font-medium text-crimson">[ Insert Article 2 Subheading ]</p>
+            <p class="mt-2 text-xs font-medium text-navy/65 sm:text-sm">[ Author ] &bull; [ Date ]</p>
+          </div>
+          <div class="p-5 sm:p-7">
+            <div aria-label="Empty container for Article 2 body" class="empty-slot min-h-[180px] w-full rounded-2xl p-5">
+              <!-- PASTE ARTICLE 2 CONTENT HERE -->
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3: MINI SERIES (3 concise 16:9 slots)
+         ================================================================ -->
+    <section
+      id="view-mini-series"
+      data-view="mini-series"
+      aria-labelledby="series-heading"
+      class="page-view w-full bg-navy content-safe-bottom"
+    >
+      <header class="sticky top-0 z-30 border-b border-white/20 bg-navy/95 backdrop-blur-md">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+          <div>
+            <h1 id="series-heading" class="text-2xl font-extrabold tracking-tight text-white">Mini Series</h1>
+          </div>
+          <button
+            type="button"
+            data-nav-target="home"
+            aria-label="Back to Home"
+            class="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-navy px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white/60 hover:bg-crimson/30 sm:text-sm"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Home</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 pt-5 sm:px-8 lg:grid-cols-3">
+        <!-- Episode 01 -->
+        <article class="flex flex-col overflow-hidden rounded-3xl border border-white/20 bg-navy shadow-2xl">
+          <div class="empty-slot-dark flex aspect-video w-full flex-col items-center justify-center gap-2 p-4 text-center">
+            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-crimson text-white ring-2 ring-white/35">
+              <svg class="ml-0.5 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </div>
+            <span class="text-xs font-semibold uppercase tracking-widest text-white/75">Video &bull; Part 01</span>
+          </div>
+          <div class="flex-1 bg-white p-5 text-navy">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-crimson px-3 py-0.5 text-xs font-bold uppercase text-white">Part 01</span>
+              <span class="text-xs font-semibold text-navy/60">[ Duration ]</span>
+            </div>
+            <h2 class="mt-3 text-lg font-extrabold">[ Part 1 Title ]</h2>
+            <p class="mt-1.5 text-sm text-navy/75">[ Brief summary ]</p>
+          </div>
+        </article>
+
+        <!-- Episode 02 -->
+        <article class="flex flex-col overflow-hidden rounded-3xl border border-white/20 bg-navy shadow-2xl">
+          <div class="empty-slot-dark flex aspect-video w-full flex-col items-center justify-center gap-2 p-4 text-center">
+            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-crimson text-white ring-2 ring-white/35">
+              <svg class="ml-0.5 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </div>
+            <span class="text-xs font-semibold uppercase tracking-widest text-white/75">Video &bull; Part 02</span>
+          </div>
+          <div class="flex-1 bg-white p-5 text-navy">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-crimson px-3 py-0.5 text-xs font-bold uppercase text-white">Part 02</span>
+              <span class="text-xs font-semibold text-navy/60">[ Duration ]</span>
+            </div>
+            <h2 class="mt-3 text-lg font-extrabold">[ Part 2 Title ]</h2>
+            <p class="mt-1.5 text-sm text-navy/75">[ Brief summary ]</p>
+          </div>
+        </article>
+
+        <!-- Episode 03 -->
+        <article class="flex flex-col overflow-hidden rounded-3xl border border-white/20 bg-navy shadow-2xl">
+          <div class="empty-slot-dark flex aspect-video w-full flex-col items-center justify-center gap-2 p-4 text-center">
+            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-crimson text-white ring-2 ring-white/35">
+              <svg class="ml-0.5 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </div>
+            <span class="text-xs font-semibold uppercase tracking-widest text-white/75">Video &bull; Part 03</span>
+          </div>
+          <div class="flex-1 bg-white p-5 text-navy">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-crimson px-3 py-0.5 text-xs font-bold uppercase text-white">Part 03</span>
+              <span class="text-xs font-semibold text-navy/60">[ Duration ]</span>
+            </div>
+            <h2 class="mt-3 text-lg font-extrabold">[ Part 3 Title ]</h2>
+            <p class="mt-1.5 text-sm text-navy/75">[ Brief summary ]</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4: DATA VISUALIZATION (Interactive Scrollytelling)
+         ================================================================ -->
+    <section
+      id="view-data-visualization"
+      data-view="data-visualization"
+      aria-labelledby="data-heading"
+      class="page-view w-full bg-navy content-safe-bottom"
+    >
+      <header class="sticky top-0 z-30 border-b border-white/20 bg-navy/95 backdrop-blur-md">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+          <div>
+            <h1 id="data-heading" class="text-2xl font-extrabold tracking-tight text-white">Data Visualization</h1>
+          </div>
+          <button
+            type="button"
+            data-nav-target="home"
+            aria-label="Back to Home"
+            class="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-navy px-3.5 py-2 text-xs font-semibold text-white transition hover:border-white/60 hover:bg-crimson/30 sm:text-sm"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Home</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="mx-auto max-w-6xl px-4 pt-5 sm:px-8">
+        <!-- No overflow-hidden here so position: sticky works cleanly inside the scrollytelling container -->
+        <div class="rounded-3xl bg-white text-navy shadow-2xl ring-1 ring-crimson/20">
+          <div class="rounded-t-3xl border-b-2 border-crimson/15 px-5 py-4 sm:px-7">
+            <h2 class="text-xl font-extrabold sm:text-2xl">Declining Rates of Malaysian Nurses in Hospitals</h2>
+          </div>
+          <div class="rounded-b-3xl p-3 sm:p-5">
+            <div
+              id="interactive-infographic-space"
+              aria-label="Interactive scrollytelling infographic on declining rates of Malaysian nurses in hospitals"
+              class="dv-scrolly-root w-full rounded-2xl"
+            >
+              <!-- Tall Scroll Track Driving Smooth 6-Step Sticky Scrollytelling -->
+              <div id="dv-scroll-track">
+                <!-- Sticky Interactive Stage -->
+                <div id="dv-stage-viewport" role="region" aria-label="Interactive report on declining rates of Malaysian nurses in hospitals">
+
+                  <!-- Subtle Editorial Grid & Mood Lighting -->
+                  <div class="dv-stage-grid-overlay" aria-hidden="true"></div>
+                  <div id="dv-ambient-crisis-wash" aria-hidden="true"></div>
+
+                  <!-- Full-Stage Background Heartbeat Layer (Active on Pop-Ups 5 & 6) -->
+                  <div id="dv-bg-heartbeat-layer" aria-hidden="true">
+                    <svg class="w-full h-full" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice">
+                      <defs>
+                        <linearGradient id="dv-bg-left-fade" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
+                          <stop offset="62%" stop-color="#FFFFFF" stop-opacity="0.72" />
+                          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06" />
+                        </linearGradient>
+                        <linearGradient id="dv-bg-right-fade" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#C62828" stop-opacity="0.12" />
+                          <stop offset="32%" stop-color="#C62828" stop-opacity="0.95" />
+                          <stop offset="100%" stop-color="#C62828" stop-opacity="0.28" />
+                        </linearGradient>
+                        <radialGradient id="dv-bg-center-vignette" cx="50%" cy="50%" r="24%">
+                          <stop offset="0%" stop-color="#0A1628" stop-opacity="0.65" />
+                          <stop offset="100%" stop-color="#0A1628" stop-opacity="0" />
+                        </radialGradient>
+                      </defs>
+
+                      <!-- Faint Full-Background Clinical ECG Baseline Grid -->
+                      <g opacity="0.28">
+                        <line x1="0" y1="220" x2="720" y2="220" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                        <line x1="0" y1="295" x2="720" y2="295" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                        <line x1="0" y1="370" x2="720" y2="370" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+                        <line x1="720" y1="220" x2="1440" y2="220" stroke="rgba(198,40,40,0.22)" stroke-width="1" />
+                        <line x1="720" y1="295" x2="1440" y2="295" stroke="rgba(198,40,40,0.34)" stroke-width="1" />
+                        <line x1="720" y1="370" x2="1440" y2="370" stroke="rgba(198,40,40,0.22)" stroke-width="1" />
+                      </g>
+
+                      <!-- LEFT BACKGROUND: STEADY NORMAL CRISP WHITE HEARTBEAT -->
+                      <g>
+                        <g transform="translate(170, 178)" opacity="0.55">
+                          <g class="dv-ghibli-lubdub">
+                            <path d="M0 10 C0 2, -10 -4, -15 3 C-19 10, -6 21, 0 27 C6 21, 19 10, 15 3 C10 -4, 0 2, 0 10 Z" fill="#FFFFFF" />
+                          </g>
+                        </g>
+                        <path d="M0 295 L86 295 L102 276 L118 295 L146 295 L162 324 L180 202 L198 362 L214 295 L254 295 L270 272 L288 295 L348 295 L364 278 L380 295 L408 295 L424 322 L442 208 L460 356 L476 295 L516 295 L532 274 L550 295 L616 295 L632 280 L648 295 L720 295" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path class="dv-ecg-sweep-normal" d="M0 295 L86 295 L102 276 L118 295 L146 295 L162 324 L180 202 L198 362 L214 295 L254 295 L270 272 L288 295 L348 295 L364 278 L380 295 L408 295 L424 322 L442 208 L460 356 L476 295 L516 295 L532 274 L550 295 L616 295 L632 280 L648 295 L720 295" fill="none" stroke="url(#dv-bg-left-fade)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                      </g>
+
+                      <!-- RIGHT BACKGROUND: STRESSED WAVE (Pop-Up 5) -> FULL FLATLINE (Pop-Up 6) -->
+                      <g>
+                        <g transform="translate(1270, 178)" opacity="0.68">
+                          <g class="dv-ghibli-heart-strain">
+                            <path d="M0 10 C0 2, -10 -4, -15 3 C-19 10, -6 21, 0 27 C6 21, 19 10, 15 3 C10 -4, 0 2, 0 10 Z" fill="#C62828" />
+                            <line x1="-15" y1="2" x2="15" y2="25" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+                          </g>
+                        </g>
+
+                        <!-- Weakening Erratic Red Wave (Pop-Up 5) -->
+                        <g id="dv-bg-right-wave-stress" opacity="1">
+                          <path d="M720 295 L766 295 L784 252 L804 334 L822 295 L862 280 L884 324 L908 258 L932 308 L972 295 L1002 274 L1026 314 L1054 282 L1098 295 L1132 280 L1158 308 L1196 292 L1240 295 L1272 286 L1298 302 L1344 295 L1440 295" fill="none" stroke="rgba(198,40,40,0.28)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                          <path class="dv-ecg-sweep-stress" d="M720 295 L766 295 L784 252 L804 334 L822 295 L862 280 L884 324 L908 258 L932 308 L972 295 L1002 274 L1026 314 L1054 282 L1098 295 L1132 280 L1158 308 L1196 292 L1240 295 L1272 286 L1298 302 L1344 295 L1440 295" fill="none" stroke="url(#dv-bg-right-fade)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+
+                        <!-- Full-Width Crisis Red Flatline (Pop-Up 6) -->
+                        <g id="dv-bg-right-wave-flat" opacity="0">
+                          <line x1="720" y1="295" x2="1440" y2="295" stroke="#C62828" stroke-width="14" stroke-linecap="round" opacity="0.24" />
+                          <line x1="720" y1="295" x2="1440" y2="295" stroke="url(#dv-bg-right-fade)" stroke-width="4.2" stroke-linecap="round" />
+                          <g class="dv-flat-dot-sweep">
+                            <circle cx="728" cy="295" r="7" fill="#C62828" opacity="0.45" />
+                            <circle cx="728" cy="295" r="4" fill="#FFFFFF" />
+                          </g>
+                        </g>
+                      </g>
+
+                      <circle cx="720" cy="300" r="210" fill="url(#dv-bg-center-vignette)" />
+                    </svg>
+                  </div>
+
+                  <!-- TOP STAGE BAR & PROGRESS RAIL -->
+                  <div class="relative z-30 w-full">
+                    <div class="w-full h-1 bg-white/10">
+                      <div id="dv-progress-fill"></div>
+                    </div>
+                    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="flex-shrink-0 w-2.5 h-2.5 rounded-full dv-bg-crisis shadow-[0_0_10px_#C62828]"></span>
+                        <span class="text-xs sm:text-sm font-extrabold tracking-wide dv-text-crisp truncate">
+                          Declining Rates of Malaysian Nurses in Hospitals
+                        </span>
+                      </div>
+                      <span id="dv-step-indicator" class="flex-shrink-0 text-[11px] font-bold uppercase tracking-wider text-white/75 bg-white/10 px-2.5 py-1 rounded-full">
+                        1 / 6 &bull; Scroll &darr;
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- CENTER ILLUSTRATION STAGE -->
+                  <div class="relative z-20 flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-6 flex items-center justify-center">
+                    <div class="relative w-full h-full flex items-center justify-center">
+
+                      <!-- SCENE 0 — Pop-Up 1: Sad Hijabi Nurse at EXACT CENTRE (x=300) -->
+                      <div id="dv-graphic-scene-0" class="dv-graphic-scene dv-is-active">
+                        <div class="mb-1 sm:mb-2 z-20">
+                          <span class="dv-top-pill dv-bg-crisis dv-text-crisp border border-white/25">
+                            &minus;14,792 Vacant Posts
+                          </span>
+                        </div>
+
+                        <svg class="dv-stage-svg" viewBox="0 0 600 390" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sad Malaysian hijabi nurse standing at the centre under a twilight glow">
+                          <defs>
+                            <radialGradient id="dv-g0-halo" cx="50%" cy="48%" r="46%">
+                              <stop offset="0%" stop-color="#C62828" stop-opacity="0.34" />
+                              <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                              <stop offset="100%" stop-color="#0A1628" stop-opacity="0" />
+                            </radialGradient>
+                            <linearGradient id="dv-g0-skin" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stop-color="#F7D5BE" />
+                              <stop offset="100%" stop-color="#E7B798" />
+                            </linearGradient>
+                            <linearGradient id="dv-g0-tudung" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stop-color="#FFFFFF" />
+                              <stop offset="68%" stop-color="#E9EFF6" />
+                              <stop offset="100%" stop-color="#C9D6E6" />
+                            </linearGradient>
+                            <linearGradient id="dv-g0-uniform" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stop-color="#FFFFFF" />
+                              <stop offset="100%" stop-color="#D4DFEC" />
+                            </linearGradient>
+                          </defs>
+
+                          <circle cx="300" cy="195" r="168" fill="url(#dv-g0-halo)" />
+                          <circle cx="300" cy="195" r="148" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
+                          <circle cx="300" cy="195" r="120" fill="none" stroke="rgba(198,40,40,0.28)" stroke-width="1.2" stroke-dasharray="5 6" />
+
+                          <g class="dv-cloud-a" opacity="0.22">
+                            <path d="M88 136 Q102 114 130 120 Q146 102 174 114 Q194 118 190 138 Q186 150 100 148 Z" fill="#FFFFFF" />
+                          </g>
+                          <g class="dv-cloud-b" opacity="0.18">
+                            <path d="M402 146 Q418 124 446 130 Q468 112 496 126 Q516 132 510 152 Q504 162 414 160 Z" fill="#FFFFFF" />
+                          </g>
+
+                          <circle class="dv-mote-a" cx="152" cy="94" r="3" fill="#FFFFFF" />
+                          <circle class="dv-mote-b" cx="446" cy="108" r="2.6" fill="#FFFFFF" />
+                          <circle class="dv-mote-c" cx="182" cy="242" r="2.2" fill="#C62828" />
+                          <circle class="dv-mote-a" cx="422" cy="252" r="2.8" fill="#C62828" />
+
+                          <line x1="70" y1="354" x2="530" y2="354" stroke="rgba(255,255,255,0.18)" stroke-width="1.4" stroke-linecap="round" />
+
+                          <g transform="translate(300, 26)">
+                            <g class="dv-ghibli-breathe">
+                              <ellipse cx="0" cy="328" rx="92" ry="12" fill="rgba(4,9,18,0.52)" />
+                              <path d="M-94 326 C-90 250, -64 218, -32 212 L32 212 C64 218, 90 250, 94 326 Z" fill="url(#dv-g0-uniform)" stroke="#142235" stroke-width="2.4" stroke-linejoin="round" />
+                              <path d="M22 214 C56 220, 82 252, 88 325 L48 325 C46 278, 36 244, 16 218 Z" fill="rgba(10,22,40,0.08)" />
+                              <line x1="0" y1="228" x2="0" y2="325" stroke="#B7C6D9" stroke-width="1.8" />
+                              <rect x="28" y="256" width="38" height="32" rx="5" fill="#F4F8FC" stroke="#9EB1C9" stroke-width="1.6" />
+                              <rect x="26" y="236" width="42" height="11" rx="3.5" fill="#0A1628" />
+                              <rect x="29" y="239" width="22" height="5" rx="2" fill="#C62828" />
+                              <rect x="54" y="239" width="11" height="5" rx="2" fill="#FFFFFF" opacity="0.85" />
+
+                              <path d="M0 10 C-56 10, -76 58, -74 114 C-72 162, -64 202, -52 224 C-34 238, 34 238, 52 224 C64 202, 72 162, 74 114 C76 58, 56 10, 0 10 Z" fill="url(#dv-g0-tudung)" stroke="#142235" stroke-width="2.4" stroke-linejoin="round" />
+                              <path d="M-50 184 Q-20 198 14 194" fill="none" stroke="#B0C2D8" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+                              <path d="M-44 208 Q0 222 44 208" fill="none" stroke="#A2B6CF" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+                              <path d="M40 36 C56 64, 58 118, 46 186 C42 204, 34 218, 22 228" fill="none" stroke="#C0CFE2" stroke-width="4" opacity="0.5" stroke-linecap="round" />
+
+                              <path d="M-48 88 C-46 50, -24 38, 0 38 C24 38, 46 50, 48 88 C44 68, 26 56, 0 56 C-26 56, -44 68, -48 88 Z" fill="#0A1628" />
+                              <path d="M-44 96 C-44 60, -24 50, 0 50 C24 50, 44 60, 44 96 C44 134, 24 162, 0 162 C-24 162, -44 134, -44 96 Z" fill="url(#dv-g0-skin)" stroke="#142235" stroke-width="2.2" />
+                              <path d="M-24 152 Q0 172 24 152 C14 164 -14 164 -24 152 Z" fill="rgba(162,102,78,0.28)" />
+                              <ellipse cx="-26" cy="126" rx="10" ry="5.5" fill="#C62828" opacity="0.22" />
+                              <ellipse cx="26" cy="126" rx="10" ry="5.5" fill="#C62828" opacity="0.22" />
+
+                              <path d="M-30 92 Q-18 88 -9 82" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+                              <path d="M30 92 Q18 88 9 82" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+
+                              <g transform="translate(-17, 108)">
+                                <ellipse cx="0" cy="0" rx="8.5" ry="9.5" fill="#FFFFFF" stroke="#142235" stroke-width="1.8" />
+                                <ellipse cx="0" cy="1.2" rx="5.8" ry="6.8" fill="#142235" />
+                                <circle cx="-2.3" cy="-2.2" r="2.4" fill="#FFFFFF" />
+                                <circle cx="2.5" cy="3.5" r="1.2" fill="#FFFFFF" opacity="0.85" />
+                                <path d="M-8.5 -4 Q0 -11 8.5 -4" fill="none" stroke="#142235" stroke-width="2.3" stroke-linecap="round" />
+                              </g>
+                              <g transform="translate(17, 108)">
+                                <ellipse cx="0" cy="0" rx="8.5" ry="9.5" fill="#FFFFFF" stroke="#142235" stroke-width="1.8" />
+                                <ellipse cx="0" cy="1.2" rx="5.8" ry="6.8" fill="#142235" />
+                                <circle cx="-2.3" cy="-2.2" r="2.4" fill="#FFFFFF" />
+                                <circle cx="2.5" cy="3.5" r="1.2" fill="#FFFFFF" opacity="0.85" />
+                                <path d="M-8.5 -4 Q0 -11 8.5 -4" fill="none" stroke="#142235" stroke-width="2.3" stroke-linecap="round" />
+                              </g>
+
+                              <path class="dv-ghibli-tear" d="M-21 119 C-24 126, -18 131, -21 131 C-24 131, -26 125, -21 119 Z" fill="#FFFFFF" stroke="rgba(160,196,232,0.8)" stroke-width="0.9" />
+                              <path d="M0 116 L-2 125 L2 126" fill="none" stroke="#B68065" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                              <path d="M-13 142 Q0 132 13 142" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+
+                              <path d="M-34 226 C-46 270, -38 304, -8 306 C22 308, 40 278, 34 226" fill="none" stroke="#0A1628" stroke-width="4.4" stroke-linecap="round" />
+                              <circle cx="-8" cy="306" r="9.5" fill="#0A1628" stroke="#FFFFFF" stroke-width="2.2" />
+                              <circle cx="-8" cy="306" r="3.6" fill="#C62828" />
+                            </g>
+                          </g>
+                        </svg>
+                      </div>
+
+                      <!-- SCENE 1 — Pop-Up 2: Sad Non-Hijabi Nurse + Ghostly Unfilled Silhouettes -->
+                      <div id="dv-graphic-scene-1" class="dv-graphic-scene">
+                        <div class="mb-1 sm:mb-2 z-20">
+                          <span class="dv-top-pill dv-bg-navy border dv-border-crisis dv-text-crisp">
+                            Only <span class="dv-text-crisis">+99 Net Added</span> (Jan&ndash;Sept 2025)
+                          </span>
+                        </div>
+
+                        <svg class="dv-stage-svg" viewBox="0 0 600 390" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sad non-hijabi Malaysian nurse wearing a white pillbox cap at the centre, flanked by fading empty nurse silhouettes">
+                          <defs>
+                            <radialGradient id="dv-g1-halo" cx="50%" cy="48%" r="45%">
+                              <stop offset="0%" stop-color="#C62828" stop-opacity="0.30" />
+                              <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.06" />
+                              <stop offset="100%" stop-color="#0A1628" stop-opacity="0" />
+                            </radialGradient>
+                            <linearGradient id="dv-g1-skin" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stop-color="#FBE0CC" />
+                              <stop offset="100%" stop-color="#ECC2A4" />
+                            </linearGradient>
+                            <linearGradient id="dv-g1-hair" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stop-color="#1E2B42" />
+                              <stop offset="100%" stop-color="#0A1628" />
+                            </linearGradient>
+                            <linearGradient id="dv-g1-uniform" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stop-color="#FFFFFF" />
+                              <stop offset="100%" stop-color="#CEDAE9" />
+                            </linearGradient>
+                          </defs>
+
+                          <circle cx="300" cy="196" r="170" fill="url(#dv-g1-halo)" />
+                          <circle cx="300" cy="196" r="144" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
+
+                          <g class="dv-cloud-b" opacity="0.20">
+                            <path d="M74 126 Q92 104 120 112 Q142 96 168 112 Q186 116 180 132 Z" fill="#FFFFFF" />
+                          </g>
+                          <g class="dv-cloud-a" opacity="0.16">
+                            <path d="M416 132 Q434 112 462 118 Q486 102 512 118 Q528 122 522 138 Z" fill="#FFFFFF" />
+                          </g>
+
+                          <g transform="translate(118, 92)">
+                            <g class="dv-ghost-left">
+                              <path d="M-40 242 C-38 186, -24 162, 0 160 C24 162, 38 186, 40 242 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="6 5" />
+                              <circle cx="0" cy="118" r="28" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="6 5" />
+                              <polygon points="-24,90 24,90 30,72 -30,72" fill="none" stroke="#C62828" stroke-width="2" stroke-dasharray="4 4" />
+                              <line x1="-10" y1="202" x2="10" y2="202" stroke="#C62828" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                          </g>
+
+                          <g transform="translate(482, 92)">
+                            <g class="dv-ghost-right">
+                              <path d="M-40 242 C-38 186, -24 162, 0 160 C24 162, 38 186, 40 242 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="6 5" />
+                              <circle cx="0" cy="118" r="28" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="6 5" />
+                              <polygon points="-24,90 24,90 30,72 -30,72" fill="none" stroke="#C62828" stroke-width="2" stroke-dasharray="4 4" />
+                              <line x1="-10" y1="202" x2="10" y2="202" stroke="#C62828" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                          </g>
+
+                          <line x1="60" y1="354" x2="540" y2="354" stroke="rgba(255,255,255,0.18)" stroke-width="1.4" stroke-linecap="round" />
+
+                          <g transform="translate(300, 26)">
+                            <g class="dv-ghibli-breathe-slow">
+                              <ellipse cx="0" cy="328" rx="90" ry="12" fill="rgba(4,9,18,0.52)" />
+                              <path d="M-92 326 C-88 250, -62 216, -28 208 L28 208 C62 216, 88 250, 92 326 Z" fill="url(#dv-g1-uniform)" stroke="#142235" stroke-width="2.4" stroke-linejoin="round" />
+                              <path d="M22 210 C56 218, 82 252, 86 325 L48 325 C46 276, 36 244, 14 214 Z" fill="rgba(10,22,40,0.08)" />
+                              <path d="M-24 206 L0 232 L-38 228 Z" fill="#FFFFFF" stroke="#142235" stroke-width="1.9" stroke-linejoin="round" />
+                              <path d="M24 206 L0 232 L38 228 Z" fill="#FFFFFF" stroke="#142235" stroke-width="1.9" stroke-linejoin="round" />
+                              <line x1="0" y1="232" x2="0" y2="325" stroke="#B7C6D9" stroke-width="1.8" />
+                              <rect x="26" y="242" width="42" height="11" rx="3.5" fill="#0A1628" />
+                              <rect x="29" y="245" width="24" height="5" rx="2" fill="#C62828" />
+                              <rect x="28" y="262" width="38" height="30" rx="5" fill="#F4F8FC" stroke="#9EB1C9" stroke-width="1.6" />
+
+                              <rect x="-15" y="168" width="30" height="44" rx="8" fill="#EAC1A4" stroke="#142235" stroke-width="2" />
+                              <path d="M-15 170 Q0 184 15 170 Z" fill="rgba(162,102,78,0.28)" />
+
+                              <circle cx="0" cy="70" r="24" fill="url(#dv-g1-hair)" stroke="#0A1628" stroke-width="2" />
+                              <path d="M-50 112 C-52 60, -32 34, 0 34 C32 34, 52 60, 50 112 C50 132, 44 150, 34 158 L-34 158 C-44 150, -50 132, -50 112 Z" fill="url(#dv-g1-hair)" stroke="#0A1628" stroke-width="2.2" />
+
+                              <ellipse cx="-44" cy="112" rx="7" ry="11" fill="url(#dv-g1-skin)" stroke="#142235" stroke-width="1.8" />
+                              <ellipse cx="44" cy="112" rx="7" ry="11" fill="url(#dv-g1-skin)" stroke="#142235" stroke-width="1.8" />
+
+                              <path d="M-43 96 C-43 60, -24 46, 0 46 C24 46, 43 60, 43 96 C43 138, 23 170, 0 170 C-23 170, -43 138, -43 96 Z" fill="url(#dv-g1-skin)" stroke="#142235" stroke-width="2.2" />
+                              <ellipse cx="-26" cy="128" rx="9.5" ry="5.5" fill="#C62828" opacity="0.20" />
+                              <ellipse cx="26" cy="128" rx="9.5" ry="5.5" fill="#C62828" opacity="0.20" />
+
+                              <path d="M-44 88 C-38 56, -12 42, 10 44 C30 46, 44 62, 46 92 C32 68, 16 62, 0 64 C-18 66, -34 74, -44 88 Z" fill="url(#dv-g1-hair)" />
+                              <path d="M-24 54 Q-6 48 16 54" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round" />
+
+                              <path d="M-46 46 L-56 16 Q0 2 56 16 L46 46 Q0 38 -46 46 Z" fill="#FFFFFF" stroke="#142235" stroke-width="2.2" stroke-linejoin="round" />
+                              <path d="M-50 32 Q0 20 50 32 L48 39 Q0 28 -48 39 Z" fill="#C62828" />
+                              <path d="M-48 20 Q0 8 48 20" fill="none" stroke="#B7C6D9" stroke-width="1.3" opacity="0.5" />
+
+                              <path d="M-30 94 Q-18 89 -9 83" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+                              <path d="M30 94 Q18 89 9 83" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+
+                              <g transform="translate(-17, 110)">
+                                <ellipse cx="0" cy="0" rx="8.5" ry="9.5" fill="#FFFFFF" stroke="#142235" stroke-width="1.8" />
+                                <ellipse cx="0" cy="1.5" rx="5.8" ry="6.6" fill="#142235" />
+                                <circle cx="-2.2" cy="-2.2" r="2.4" fill="#FFFFFF" />
+                                <circle cx="2.3" cy="3.5" r="1.2" fill="#FFFFFF" opacity="0.85" />
+                                <path d="M-8.5 -3.5 Q0 -11 8.5 -3.5" fill="none" stroke="#142235" stroke-width="2.2" stroke-linecap="round" />
+                              </g>
+                              <g transform="translate(17, 110)">
+                                <ellipse cx="0" cy="0" rx="8.5" ry="9.5" fill="#FFFFFF" stroke="#142235" stroke-width="1.8" />
+                                <ellipse cx="0" cy="1.5" rx="5.8" ry="6.6" fill="#142235" />
+                                <circle cx="-2.2" cy="-2.2" r="2.4" fill="#FFFFFF" />
+                                <circle cx="2.3" cy="3.5" r="1.2" fill="#FFFFFF" opacity="0.85" />
+                                <path d="M-8.5 -3.5 Q0 -11 8.5 -3.5" fill="none" stroke="#142235" stroke-width="2.2" stroke-linecap="round" />
+                              </g>
+
+                              <path d="M0 119 L-2 128 L2 129" fill="none" stroke="#B68065" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                              <path d="M-13 147 Q0 137 13 147" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+
+                              <path d="M-32 222 C-44 268, -36 304, -6 306 C24 308, 40 278, 32 222" fill="none" stroke="#0A1628" stroke-width="4.4" stroke-linecap="round" />
+                              <circle cx="-6" cy="306" r="9.5" fill="#0A1628" stroke="#FFFFFF" stroke-width="2.2" />
+                              <circle cx="-6" cy="306" r="3.6" fill="#C62828" />
+                            </g>
+                          </g>
+                        </svg>
+                      </div>
+
+                      <!-- SCENE 2 — Pop-Ups 3 & 4: Hijabi Nurse Surrounded by Escalating Crowd -->
+                      <div id="dv-graphic-scene-2" class="dv-graphic-scene">
+                        <div class="mb-1 sm:mb-2 z-20">
+                          <span id="dv-chip-ratio-top" class="dv-top-pill dv-bg-navy border dv-border-crisis dv-text-crisp">
+                            1 Nurse : <span class="dv-text-crisis">283</span> Citizens
+                          </span>
+                        </div>
+
+                        <div class="relative w-full max-w-[580px] flex items-center justify-center">
+                          <div id="dv-chip-sabah-alert" class="dv-corner-badge absolute bottom-2 left-1 sm:left-3 z-20 px-3 py-1.5 rounded-xl bg-navy/95 border dv-border-crisis shadow-xl">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-white/75">Sabah Ratio</div>
+                            <div class="text-xs sm:text-sm font-extrabold dv-text-crisis">1 : 368</div>
+                          </div>
+                          <div id="dv-chip-ward-alert" class="dv-corner-badge absolute bottom-2 right-1 sm:right-3 z-20 px-3 py-1.5 rounded-xl dv-bg-crisis dv-text-crisp border border-white/25 shadow-xl">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-white/90">Safe Ward Max</div>
+                            <div class="text-xs sm:text-sm font-extrabold">1 : 8</div>
+                          </div>
+
+                          <svg class="dv-stage-svg" viewBox="0 0 600 390" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Single Malaysian hijabi nurse standing at the centre surrounded by a large crowd of citizens">
+                            <defs>
+                              <radialGradient id="dv-g2-halo" cx="50%" cy="52%" r="48%">
+                                <stop offset="0%" stop-color="#C62828" stop-opacity="0.34" />
+                                <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.06" />
+                                <stop offset="100%" stop-color="#0A1628" stop-opacity="0" />
+                              </radialGradient>
+                              <linearGradient id="dv-g2-skin" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#F7D5BE" />
+                                <stop offset="100%" stop-color="#E7B798" />
+                              </linearGradient>
+                              <linearGradient id="dv-g2-crowd-back" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#536A8A" />
+                                <stop offset="100%" stop-color="#172842" />
+                              </linearGradient>
+                              <linearGradient id="dv-g2-crowd-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#A6B7CD" />
+                                <stop offset="100%" stop-color="#354C6D" />
+                              </linearGradient>
+                            </defs>
+
+                            <circle cx="300" cy="212" r="185" fill="url(#dv-g2-halo)" />
+
+                            <g id="dv-crowd-wave-2">
+                              <g fill="url(#dv-g2-crowd-back)" opacity="0.72">
+                                <circle cx="48" cy="186" r="18" /><path d="M22 354 C22 252 34 214 48 210 C62 214 74 252 74 354 Z" />
+                                <circle cx="98" cy="162" r="20" /><path d="M68 354 C68 232 82 192 98 188 C114 192 128 232 128 354 Z" />
+                                <circle cx="156" cy="144" r="19" /><path d="M128 354 C128 216 142 174 156 170 C170 174 184 216 184 354 Z" />
+                                <circle cx="212" cy="134" r="18" /><path d="M186 354 C186 206 198 164 212 160 C226 164 238 206 238 354 Z" />
+                              </g>
+                              <g fill="url(#dv-g2-crowd-back)" opacity="0.72">
+                                <circle cx="388" cy="134" r="18" /><path d="M362 354 C362 206 374 164 388 160 C402 164 414 206 414 354 Z" />
+                                <circle cx="444" cy="144" r="19" /><path d="M416 354 C416 216 430 174 444 170 C458 174 472 216 472 354 Z" />
+                                <circle cx="502" cy="162" r="20" /><path d="M472 354 C472 232 486 192 502 188 C518 192 532 232 532 354 Z" />
+                                <circle cx="552" cy="186" r="18" /><path d="M526 354 C526 252 538 214 552 210 C566 214 578 252 578 354 Z" />
+                              </g>
+                              <circle cx="156" cy="112" r="3" fill="#C62828" class="dv-mote-a" />
+                              <circle cx="444" cy="112" r="3" fill="#C62828" class="dv-mote-b" />
+                              <circle cx="300" cy="86" r="2.6" fill="#C62828" class="dv-mote-c" />
+                            </g>
+
+                            <g id="dv-crowd-wave-1" fill="url(#dv-g2-crowd-front)" opacity="0.9">
+                              <circle cx="80" cy="212" r="19" />
+                              <path d="M48 354 C48 268 62 238 80 236 C98 238 112 268 112 354 Z" />
+                              <circle cx="136" cy="196" r="21" />
+                              <path d="M100 354 C100 258 116 226 136 224 C156 226 172 258 172 354 Z" />
+                              <circle cx="196" cy="204" r="20" />
+                              <path d="M164 354 C164 264 178 232 196 230 C214 232 228 264 228 354 Z" />
+                              <circle cx="404" cy="204" r="20" />
+                              <path d="M372 354 C372 264 386 232 404 230 C422 232 436 264 436 354 Z" />
+                              <circle cx="464" cy="196" r="21" />
+                              <path d="M428 354 C428 258 444 226 464 224 C484 226 500 258 500 354 Z" />
+                              <circle cx="520" cy="212" r="19" />
+                              <path d="M488 354 C488 268 502 238 520 236 C538 238 552 268 552 354 Z" />
+                            </g>
+
+                            <circle cx="300" cy="224" r="96" fill="rgba(198,40,40,0.16)" stroke="rgba(255,255,255,0.28)" stroke-width="1.3" stroke-dasharray="5 5" />
+
+                            <g transform="translate(300, 108)">
+                              <g class="dv-ghibli-breathe">
+                                <ellipse cx="0" cy="244" rx="68" ry="10" fill="rgba(4,9,18,0.55)" />
+                                <g transform="scale(0.84)">
+                                  <path d="M-86 286 C-82 216, -58 188, -28 182 L28 182 C58 188, 82 216, 86 286 Z" fill="#FFFFFF" stroke="#142235" stroke-width="2.6" stroke-linejoin="round" />
+                                  <rect x="24" y="206" width="38" height="10" rx="3" fill="#0A1628" />
+                                  <rect x="27" y="209" width="22" height="4" rx="2" fill="#C62828" />
+
+                                  <path d="M0 0 C-52 0, -70 46, -68 98 C-66 142, -58 178, -46 196 C-28 210, 28 210, 46 196 C58 178, 66 142, 68 98 C70 46, 52 0, 0 0 Z" fill="#FFFFFF" stroke="#142235" stroke-width="2.6" stroke-linejoin="round" />
+                                  <path d="M-40 166 Q0 180 40 166" fill="none" stroke="#B0C2D8" stroke-width="2" stroke-linecap="round" />
+                                  <path d="M-44 76 C-42 42, -22 30, 0 30 C22 30, 42 42, 44 76 C40 58, 24 46, 0 46 C-24 46, -40 58, -44 76 Z" fill="#0A1628" />
+
+                                  <path d="M-41 84 C-41 52, -22 42, 0 42 C22 42, 41 52, 41 84 C41 120, 22 146, 0 146 C-22 146, -41 120, -41 84 Z" fill="url(#dv-g2-skin)" stroke="#142235" stroke-width="2.4" />
+                                  <ellipse cx="-24" cy="112" rx="9" ry="5" fill="#C62828" opacity="0.22" />
+                                  <ellipse cx="24" cy="112" rx="9" ry="5" fill="#C62828" opacity="0.22" />
+
+                                  <path d="M-28 80 Q-17 76 -8 70" fill="none" stroke="#142235" stroke-width="2.6" stroke-linecap="round" />
+                                  <path d="M28 80 Q17 76 8 70" fill="none" stroke="#142235" stroke-width="2.6" stroke-linecap="round" />
+                                  <circle cx="-16" cy="96" r="7.5" fill="#FFFFFF" stroke="#142235" stroke-width="1.8" />
+                                  <circle cx="-16" cy="96.5" r="4.6" fill="#142235" />
+                                  <circle cx="-18" cy="94.5" r="2" fill="#FFFFFF" />
+                                  <circle cx="16" cy="96" r="7.5" fill="#FFFFFF" stroke="#142235" stroke-width="1.8" />
+                                  <circle cx="16" cy="96.5" r="4.6" fill="#142235" />
+                                  <circle cx="14" cy="94.5" r="2" fill="#FFFFFF" />
+                                  <path d="M-11 128 Q0 119 11 128" fill="none" stroke="#142235" stroke-width="2.5" stroke-linecap="round" />
+
+                                  <path id="dv-nurse-sweat-drop" d="M29 66 C26 74, 34 79, 29 82 C24 79, 32 74, 29 66 Z" fill="#FFFFFF" stroke="#8FB4DC" stroke-width="1.4" />
+
+                                  <path d="M-30 198 C-40 236, -34 266, -6 268 C22 270, 36 244, 30 198" fill="none" stroke="#0A1628" stroke-width="4.4" stroke-linecap="round" />
+                                  <circle cx="-6" cy="268" r="9" fill="#0A1628" stroke="#FFFFFF" stroke-width="2" />
+                                  <circle cx="-6" cy="268" r="3.4" fill="#C62828" />
+                                </g>
+                              </g>
+                            </g>
+
+                            <line x1="22" y1="354" x2="578" y2="354" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-linecap="round" />
+                          </svg>
+                        </div>
+                      </div>
+
+                      <!-- SCENE 3 — Pop-Ups 5 & 6: Burnt-Out Nurse + Background Heartbeat + Side Toggles -->
+                      <div id="dv-graphic-scene-3" class="dv-graphic-scene">
+                        <div class="mb-1 sm:mb-2 z-20">
+                          <span class="dv-top-pill dv-bg-crisis dv-text-crisp border border-white/25">
+                            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                            Psychiatric Burnout Alert
+                          </span>
+                        </div>
+
+                        <div class="relative w-full max-w-5xl flex items-center justify-center">
+                          <div id="dv-chip-oncall-badge" class="dv-corner-badge absolute bottom-2 left-1 sm:left-4 z-20 px-3 py-1.5 rounded-xl bg-navy/95 border dv-border-crisis shadow-xl">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-white/75">Extended On-Call</div>
+                            <div class="text-xs sm:text-sm font-extrabold dv-text-crisp">63.1% &gt;3&times;/mo</div>
+                          </div>
+                          <div id="dv-chip-patient-burnout" class="dv-corner-badge absolute bottom-2 right-1 sm:right-4 z-20 px-3 py-1.5 rounded-xl dv-bg-crisis dv-text-crisp border border-white/25 shadow-xl">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-white/90">Patient-Related</div>
+                            <div class="text-xs sm:text-sm font-extrabold">85.5%</div>
+                          </div>
+
+                          <!-- Pop-Up 6 Left Interactive Toggle -->
+                          <button
+                            id="dv-toggle-watch-btn"
+                            type="button"
+                            class="dv-side-toggle-btn absolute left-1 sm:left-3 md:left-6 bottom-1 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30"
+                            aria-pressed="false"
+                            aria-controls="dv-media-overlay"
+                          >
+                            <span class="dv-toggle-pill-track" aria-hidden="true">
+                              <span class="dv-toggle-pill-thumb"></span>
+                            </span>
+                            <span class="text-left leading-tight">
+                              <span class="block text-[11px] sm:text-xs font-extrabold dv-text-crisp">Click to watch series</span>
+                            </span>
+                          </button>
+
+                          <!-- Pop-Up 6 Right Interactive Toggle -->
+                          <button
+                            id="dv-toggle-read-btn"
+                            type="button"
+                            class="dv-side-toggle-btn absolute right-1 sm:right-3 md:right-6 bottom-1 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-30"
+                            aria-pressed="false"
+                            aria-controls="dv-media-overlay"
+                          >
+                            <span class="text-right leading-tight">
+                              <span class="block text-[11px] sm:text-xs font-extrabold dv-text-crisp">Click to read articles</span>
+                            </span>
+                            <span class="dv-toggle-pill-track" aria-hidden="true">
+                              <span class="dv-toggle-pill-thumb"></span>
+                            </span>
+                          </button>
+
+                          <svg class="dv-stage-svg" viewBox="0 0 600 390" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Exhausted Malaysian non-hijabi nurse standing at the centre against a background heartbeat monitor">
+                            <defs>
+                              <radialGradient id="dv-g3-halo" cx="50%" cy="50%" r="48%">
+                                <stop offset="0%" stop-color="#C62828" stop-opacity="0.46" />
+                                <stop offset="58%" stop-color="#C62828" stop-opacity="0.12" />
+                                <stop offset="100%" stop-color="#0A1628" stop-opacity="0" />
+                              </radialGradient>
+                              <linearGradient id="dv-g3-skin" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#F2CEB8" />
+                                <stop offset="100%" stop-color="#DEAC8F" />
+                              </linearGradient>
+                              <linearGradient id="dv-g3-hair" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#1E2B42" />
+                                <stop offset="100%" stop-color="#0A1628" />
+                              </linearGradient>
+                              <linearGradient id="dv-g3-uniform" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#F4F7FB" />
+                                <stop offset="100%" stop-color="#BFCDE0" />
+                              </linearGradient>
+                            </defs>
+
+                            <circle id="dv-burnout-halo" cx="300" cy="195" r="186" fill="url(#dv-g3-halo)" opacity="0.55" />
+                            <line x1="70" y1="354" x2="530" y2="354" stroke="rgba(255,255,255,0.20)" stroke-width="1.4" stroke-linecap="round" />
+
+                            <g transform="translate(300, 26)">
+                              <g class="dv-ghibli-breathe-heavy">
+                                <ellipse cx="0" cy="328" rx="88" ry="12" fill="rgba(4,9,18,0.55)" />
+                                <path d="M-90 326 C-86 254, -60 226, -28 218 L28 218 C60 226, 86 254, 90 326 Z" fill="url(#dv-g3-uniform)" stroke="#142235" stroke-width="2.4" stroke-linejoin="round" />
+                                <path d="M-24 216 L0 242 L-38 236 Z" fill="#F2F6FB" stroke="#142235" stroke-width="1.9" stroke-linejoin="round" />
+                                <path d="M24 216 L0 242 L38 236 Z" fill="#F2F6FB" stroke="#142235" stroke-width="1.9" stroke-linejoin="round" />
+                                <rect x="-66" y="252" width="40" height="11" rx="3.5" fill="#0A1628" />
+                                <rect x="-63" y="255" width="22" height="5" rx="2" fill="#C62828" />
+
+                                <path d="M-36 232 C-48 272, -40 302, -16 306 C10 310, 22 288, 22 248" fill="none" stroke="#0A1628" stroke-width="4.2" stroke-linecap="round" opacity="0.92" />
+                                <circle cx="-16" cy="306" r="9" fill="#0A1628" stroke="#FFFFFF" stroke-width="2" />
+                                <circle cx="-16" cy="306" r="3.4" fill="#C62828" />
+
+                                <g transform="translate(0, 12)">
+                                  <rect x="-15" y="166" width="30" height="44" rx="8" fill="#E3B396" stroke="#142235" stroke-width="2" />
+                                  <circle cx="-2" cy="70" r="24" fill="url(#dv-g3-hair)" stroke="#0A1628" stroke-width="2" />
+                                  <path d="M-50 112 C-52 60, -32 34, 0 34 C32 34, 52 60, 50 112 C50 134, 44 152, 34 162 L-34 162 C-44 152, -50 134, -50 112 Z" fill="url(#dv-g3-hair)" stroke="#0A1628" stroke-width="2.2" />
+
+                                  <ellipse cx="-44" cy="112" rx="7" ry="11" fill="url(#dv-g3-skin)" stroke="#142235" stroke-width="1.8" />
+                                  <ellipse cx="44" cy="112" rx="7" ry="11" fill="url(#dv-g3-skin)" stroke="#142235" stroke-width="1.8" />
+
+                                  <path d="M-43 96 C-43 60, -24 48, 0 48 C24 48, 43 60, 43 96 C43 138, 23 170, 0 170 C-23 170, -43 138, -43 96 Z" fill="url(#dv-g3-skin)" stroke="#142235" stroke-width="2.2" />
+
+                                  <ellipse cx="-17" cy="119" rx="11" ry="4.5" fill="#463C5A" opacity="0.34" />
+                                  <ellipse cx="17" cy="119" rx="11" ry="4.5" fill="#463C5A" opacity="0.34" />
+
+                                  <path d="M-44 92 C-38 56, -14 42, 8 44 C28 46, 44 62, 46 92 C32 70, 14 64, 2 70 C-10 76, -18 82, -26 98 C-30 82, -36 80, -44 92 Z" fill="url(#dv-g3-hair)" />
+                                  <path d="M18 68 C22 86, 20 100, 16 110" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+
+                                  <g transform="rotate(-6, 0, 34)">
+                                    <path d="M-46 46 L-55 17 Q0 4 55 17 L46 46 Q0 38 -46 46 Z" fill="#F2F6FB" stroke="#142235" stroke-width="2.2" stroke-linejoin="round" />
+                                    <path d="M-49 32 Q0 21 49 32 L47 39 Q0 29 -47 39 Z" fill="#C62828" />
+                                  </g>
+
+                                  <path d="M-30 98 Q-18 93 -8 90" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+                                  <path d="M30 98 Q18 93 8 90" fill="none" stroke="#142235" stroke-width="2.4" stroke-linecap="round" />
+                                  <path d="M-26 111 Q-17 118 -8 111" fill="#FFFFFF" stroke="#142235" stroke-width="2.1" stroke-linecap="round" />
+                                  <circle cx="-17" cy="112.5" r="3.4" fill="#142235" />
+                                  <line x1="-27" y1="109.5" x2="-7" y2="111.5" stroke="#142235" stroke-width="2.6" stroke-linecap="round" />
+                                  <path d="M8 111 Q17 118 26 111" fill="#FFFFFF" stroke="#142235" stroke-width="2.1" stroke-linecap="round" />
+                                  <circle cx="17" cy="112.5" r="3.4" fill="#142235" />
+                                  <line x1="7" y1="111.5" x2="27" y2="109.5" stroke="#142235" stroke-width="2.6" stroke-linecap="round" />
+
+                                  <path d="M-11 146 Q0 140 11 146" fill="none" stroke="#142235" stroke-width="2.2" stroke-linecap="round" />
+                                </g>
+                              </g>
+                            </g>
+                          </svg>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <!-- BOTTOM POP-UP CAPTION CARDS -->
+                  <div class="relative z-30 w-full px-3 sm:px-6 pb-3 sm:pb-4">
+                    <div class="relative w-full max-w-[720px] mx-auto min-h-[144px] sm:min-h-[134px]">
+
+                      <!-- Caption 0 (Pop-Up 1) -->
+                      <article id="dv-caption-card-0" class="dv-caption-card dv-is-active">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                          <h3 class="text-sm sm:text-base font-extrabold dv-text-crisp">Nearly 15,000 Nursing Posts Unfilled</h3>
+                          <span class="text-xs font-extrabold tracking-wide dv-text-crisis bg-white/10 px-2 py-0.5 rounded-md">17.55% VACANCY</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                          As of September 2025, <strong class="dv-text-crisp">14,792</strong> of <strong class="dv-text-crisp">84,286</strong> Ministry of Health (MOH) nursing positions remain vacant &mdash; leaving just <strong class="dv-text-crisp">69,494</strong> filled nationwide.
+                        </p>
+                        <p class="text-[11px] text-white/55 mt-1.5">MOH Parliamentary Reply &middot; CodeBlue (Dec 2025)</p>
+                      </article>
+
+                      <!-- Caption 1 (Pop-Up 2) -->
+                      <article id="dv-caption-card-1" class="dv-caption-card">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                          <h3 class="text-sm sm:text-base font-extrabold dv-text-crisp">Hiring Barely Replaces Departures</h3>
+                          <span class="text-xs font-extrabold tracking-wide dv-text-crisis bg-white/10 px-2 py-0.5 rounded-md">+99 NET (2025)</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                          Only <strong class="dv-text-crisp">+99 net nurses</strong> joined Jan&ndash;Sept 2025. Between 2020&ndash;2024, <strong class="dv-text-crisp">2,141 resigned</strong> (1,754 permanent, 387 contract) and <strong class="dv-text-crisp">381 emigrated</strong> (87% of MOH emigrants). Deficit may hit <strong class="dv-text-crisis">~60% by 2030</strong>.
+                        </p>
+                        <p class="text-[11px] text-white/55 mt-1.5">CodeBlue, The Star &amp; NST (2025)</p>
+                      </article>
+
+                      <!-- Caption 2 (Pop-Up 3) -->
+                      <article id="dv-caption-card-2" class="dv-caption-card">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                          <h3 class="text-sm sm:text-base font-extrabold dv-text-crisp">Stretched Beyond Global Standards</h3>
+                          <span class="text-xs font-extrabold tracking-wide dv-text-crisis bg-white/10 px-2 py-0.5 rounded-md">WHO: 1 : 200</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                          Malaysia operates at <strong class="dv-text-crisp">1 nurse per 283 citizens</strong> &mdash; roughly <strong class="dv-text-crisp">115,230</strong> nurses serving the entire nation, falling far short of the WHO benchmark.
+                        </p>
+                        <p class="text-[11px] text-white/55 mt-1.5">MOH &amp; New Straits Times (2024)</p>
+                      </article>
+
+                      <!-- Caption 3 (Pop-Up 4) -->
+                      <article id="dv-caption-card-3" class="dv-caption-card">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                          <h3 class="text-sm sm:text-base font-extrabold dv-text-crisp">Public Wards Crushed by Patient Load</h3>
+                          <span class="text-xs font-extrabold tracking-wide dv-text-crisis bg-white/10 px-2 py-0.5 rounded-md">1 : 15 TO 1 : 20</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                          Safe ward staffing caps at <strong class="dv-text-crisp">1 : 8</strong>, yet public hospital nurses routinely shoulder <strong class="dv-text-crisis">1 : 15 to 1 : 20</strong> patients and double shifts. In Sabah, the ratio worsens to <strong class="dv-text-crisp">1 : 368</strong>.
+                        </p>
+                        <p class="text-[11px] text-white/55 mt-1.5">CodeBlue &amp; The Star (2024)</p>
+                      </article>
+
+                      <!-- Caption 4 (Pop-Up 5) -->
+                      <article id="dv-caption-card-4" class="dv-caption-card">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                          <h3 class="text-sm sm:text-base font-extrabold dv-text-crisp">1 in 4 MOH Nurses Hit Clinical Burnout</h3>
+                          <span class="text-xs font-extrabold tracking-wide dv-text-crisis bg-white/10 px-2 py-0.5 rounded-md">24.4% BURNOUT</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                          A national MOH study (<em>n</em>=2,516) found <strong class="dv-text-crisp">24.4%</strong> clinical burnout, <strong class="dv-text-crisp">23.9%</strong> emotional exhaustion, and <strong class="dv-text-crisp">41.6%</strong> low personal accomplishment. A 2025 public hospital study flagged <strong class="dv-text-crisis">81.9%</strong> personal &amp; work burnout.
+                        </p>
+                        <p class="text-[11px] text-white/55 mt-1.5">Zakaria et al., BMJ Open (2022) &middot; Malaysian Family Physician (2025)</p>
+                      </article>
+
+                      <!-- Caption 5 (Pop-Up 6) -->
+                      <article id="dv-caption-card-5" class="dv-caption-card">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                          <h3 class="text-sm sm:text-base font-extrabold dv-text-crisp">Night Shifts Push Nurses Past the Brink</h3>
+                          <span class="text-xs font-extrabold tracking-wide dv-text-crisis bg-white/10 px-2 py-0.5 rounded-md">1.6&times; SHIFT RISK</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
+                          Shift nurses face <strong class="dv-text-crisp">1.6&times;</strong> higher burnout odds; &gt;6 night shifts/month raises risk <strong class="dv-text-crisp">1.5&times;</strong>. Burnout climbs to <strong class="dv-text-crisis">35.8%</strong> among ages 21&ndash;30 and <strong class="dv-text-crisis">39.9%</strong> after workplace trauma.
+                        </p>
+                        <p class="text-[11px] text-white/55 mt-1.5">Zakaria et al., BMJ Open (2022, NIH Malaysia)</p>
+                      </article>
+
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Interactive Drawer Modal for Pop-Up 6 Side Toggles -->
+              <div id="dv-media-overlay" role="dialog" aria-modal="true" aria-labelledby="dv-media-drawer-title">
+                <div id="dv-media-drawer-card">
+                  <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/15">
+                    <div>
+                      <span id="dv-media-drawer-badge" class="inline-block text-[10px] font-extrabold uppercase tracking-widest dv-text-crisis bg-white/10 px-2.5 py-0.5 rounded-full mb-1.5">
+                        Series
+                      </span>
+                      <h3 id="dv-media-drawer-title" class="text-base sm:text-lg font-extrabold dv-text-crisp leading-snug">
+                        Watch Series
+                      </h3>
+                    </div>
+                    <button
+                      id="dv-close-media-btn"
+                      type="button"
+                      class="dv-nav-btn flex-shrink-0"
+                      aria-label="Close panel"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div id="dv-media-drawer-body" class="mt-4 space-y-3 text-xs sm:text-sm text-white/85">
+                    <!-- Populated dynamically by toggle selection -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Scroll-to-Top button with circular progress ring -->
+  <button
+    id="scroll-top-btn"
+    type="button"
+    aria-label="Scroll back to top"
+    class="scroll-top-btn is-hidden flex items-center justify-center"
+  >
+    <svg class="pointer-events-none absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
+      <circle cx="28" cy="28" r="24.5" fill="none" stroke="rgba(255, 255, 255, 0.25)" stroke-width="3.5" />
+      <circle
+        id="scroll-progress-circle"
+        cx="28"
+        cy="28"
+        r="24.5"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="3.5"
+        stroke-linecap="round"
+        stroke-dasharray="153.94"
+        stroke-dashoffset="153.94"
+      />
+    </svg>
+    <svg class="relative h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="19" x2="12" y2="5" />
+      <polyline points="5 12 12 5 19 12" />
+    </svg>
+  </button>
+
+  <!-- Bottom Navigation Dock (4 Items) -->
+  <nav aria-label="Primary navigation" class="bottom-dock fixed inset-x-0 bottom-0 z-50 w-full">
+    <div class="mx-auto grid max-w-xl grid-cols-4 items-end px-2 pt-1.5 sm:max-w-2xl sm:px-4">
+      <button type="button" data-nav-target="articles" aria-current="false" class="dock-item flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[0.7rem] font-semibold sm:text-xs">
+        <span class="dock-icon-wrap flex h-8 w-8 items-center justify-center rounded-xl transition">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+        </span>
+        <span>Articles</span>
+      </button>
+
+      <button type="button" data-nav-target="data-visualization" aria-current="false" class="dock-item flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[0.7rem] font-semibold sm:text-xs">
+        <span class="dock-icon-wrap flex h-8 w-8 items-center justify-center rounded-xl transition">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+        </span>
+        <span>Data</span>
+      </button>
+
+      <div class="flex flex-col items-center justify-end pb-1">
+        <button type="button" data-nav-target="home" aria-current="page" aria-label="Home" class="dock-home-btn -mt-8 flex h-[3.5rem] w-[3.5rem] items-center justify-center rounded-full sm:h-[3.85rem] sm:w-[3.85rem]">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5" />
+          </svg>
+        </button>
+        <span id="dock-home-label" class="mt-1 text-[0.7rem] font-semibold text-white sm:text-xs">Home</span>
+      </div>
+
+      <button type="button" data-nav-target="mini-series" aria-current="false" class="dock-item flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[0.7rem] font-semibold sm:text-xs">
+        <span class="dock-icon-wrap flex h-8 w-8 items-center justify-center rounded-xl transition">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="10 8.5 16 12 10 15.5 10 8.5" />
+          </svg>
+        </span>
+        <span>Series</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Application Navigation & Accessibility Logic -->
+  <script>
+    (function () {
+      'use strict';
+      try {
+        const VIEWS = ['home', 'articles', 'mini-series', 'data-visualization'];
+        const sections = document.querySelectorAll('[data-view]');
+        const navButtons = document.querySelectorAll('[data-nav-target]');
+        const dockNavButtons = document.querySelectorAll('nav.bottom-dock [data-nav-target]');
+        const dockHomeLabel = document.getElementById('dock-home-label');
+        const scrollTopBtn = document.getElementById('scroll-top-btn');
+        const progressCircle = document.getElementById('scroll-progress-circle');
+        const nurseStage = document.getElementById('nurse-stage');
+
+        // SVG progress ring circumference (r = 24.5)
+        const CIRCUMFERENCE = 2 * Math.PI * 24.5;
+        if (progressCircle) {
+          progressCircle.style.strokeDasharray = String(CIRCUMFERENCE);
+          progressCircle.style.strokeDashoffset = String(CIRCUMFERENCE);
+        }
+
+        let sighTimer = null;
+
+        function updateScrollProgress() {
+          if (!scrollTopBtn || !progressCircle) return;
+          const top = window.pageYOffset || document.documentElement.scrollTop || 0;
+          const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+          const ratio = height > 0 ? Math.min(1, Math.max(0, top / height)) : 0;
+          progressCircle.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - ratio));
+          const show = top > 70;
+          scrollTopBtn.classList.toggle('is-hidden', !show);
+          scrollTopBtn.setAttribute('tabindex', show ? '0' : '-1');
+        }
+
+        function navigateTo(viewName, opts) {
+          const target = VIEWS.includes(viewName) ? viewName : 'home';
+          const shouldScroll = !opts || opts.scrollTop !== false;
+          const updateHash = !opts || opts.updateHash !== false;
+          const moveFocus = opts && opts.moveFocus === true;
+
+          sections.forEach(sec => sec.classList.toggle('is-active', sec.dataset.view === target));
+          dockNavButtons.forEach(btn => {
+            btn.setAttribute('aria-current', btn.dataset.navTarget === target ? 'page' : 'false');
+          });
+          if (dockHomeLabel) {
+            dockHomeLabel.classList.toggle('text-white', target === 'home');
+            dockHomeLabel.classList.toggle('text-white/70', target !== 'home');
+          }
+          if (updateHash && window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', '#' + target);
+          }
+          if (shouldScroll) window.scrollTo(0, 0);
+          if (moveFocus) {
+            const heading = document.querySelector('#view-' + target + ' h1');
+            if (heading) {
+              heading.setAttribute('tabindex', '-1');
+              heading.focus({ preventScroll: true });
+            }
+          }
+
+          // Notify scoped Data Visualization controller of view changes
+          window.dispatchEvent(new CustomEvent('app:viewchange', { detail: { view: target } }));
+          window.requestAnimationFrame(updateScrollProgress);
+        }
+
+        // Bind navigation buttons
+        navButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            navigateTo(btn.dataset.navTarget, { moveFocus: true, scrollTop: true, updateHash: true });
+          });
+        });
+
+        // Bind Scroll-to-Top button
+        if (scrollTopBtn) {
+          scrollTopBtn.addEventListener('click', () => {
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+          });
+        }
+
+        // Interactive weary nurse sigh on click / tap / Enter / Space
+        function triggerSigh() {
+          if (!nurseStage) return;
+          nurseStage.classList.remove('is-sighing');
+          void nurseStage.offsetWidth;
+          nurseStage.classList.add('is-sighing');
+          clearTimeout(sighTimer);
+          sighTimer = setTimeout(() => nurseStage.classList.remove('is-sighing'), 1800);
+        }
+        if (nurseStage) {
+          nurseStage.addEventListener('click', triggerSigh);
+          nurseStage.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              triggerSigh();
+            }
+          });
+        }
+
+        // Hash navigation & throttled scroll progress
+        window.addEventListener('hashchange', () => {
+          const hash = window.location.hash.replace('#', '').trim().toLowerCase();
+          navigateTo(hash || 'home', { updateHash: false, scrollTop: true });
+        });
+        let ticking = false;
+        const onScroll = () => {
+          if (!ticking) {
+            window.requestAnimationFrame(() => { updateScrollProgress(); ticking = false; });
+            ticking = true;
+          }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+
+        // Initialize view from hash
+        const initial = window.location.hash.replace('#', '').trim().toLowerCase();
+        navigateTo(initial || 'home', { updateHash: false, scrollTop: false });
+      } catch (err) {
+        console.error('App navigation init failed:', err);
+      }
+    })();
+  </script>
+
+  <!-- Scoped Data Visualization Scrollytelling Controller (Prefix: dv) -->
+  <script>
+    (function () {
+      'use strict';
+
+      var DV_TOTAL_STEPS = 6;
+      var dvCurrentStep = 0;
+
+      function dvInitScrollytelling() {
+        try {
+          var dvViewSection = document.getElementById('view-data-visualization');
+          var dvScrollTrack = document.getElementById('dv-scroll-track');
+          var dvStageViewport = document.getElementById('dv-stage-viewport');
+          var dvProgressFill = document.getElementById('dv-progress-fill');
+          var dvStepIndicator = document.getElementById('dv-step-indicator');
+          var dvAmbientWash = document.getElementById('dv-ambient-crisis-wash');
+          var dvBgHeartbeatLayer = document.getElementById('dv-bg-heartbeat-layer');
+
+          var dvSceneEls = [
+            document.getElementById('dv-graphic-scene-0'),
+            document.getElementById('dv-graphic-scene-1'),
+            document.getElementById('dv-graphic-scene-2'),
+            document.getElementById('dv-graphic-scene-3')
+          ];
+
+          var dvCaptionEls = [];
+          for (var i = 0; i < DV_TOTAL_STEPS; i++) {
+            dvCaptionEls.push(document.getElementById('dv-caption-card-' + i));
+          }
+
+          var dvCrowdWave2 = document.getElementById('dv-crowd-wave-2');
+          var dvNurseSweatDrop = document.getElementById('dv-nurse-sweat-drop');
+          var dvChipRatioTop = document.getElementById('dv-chip-ratio-top');
+          var dvChipSabahAlert = document.getElementById('dv-chip-sabah-alert');
+          var dvChipWardAlert = document.getElementById('dv-chip-ward-alert');
+
+          var dvChipOnCallBadge = document.getElementById('dv-chip-oncall-badge');
+          var dvChipPatientBurnout = document.getElementById('dv-chip-patient-burnout');
+          var dvBgRightWaveStress = document.getElementById('dv-bg-right-wave-stress');
+          var dvBgRightWaveFlat = document.getElementById('dv-bg-right-wave-flat');
+          var dvBurnoutHalo = document.getElementById('dv-burnout-halo');
+
+          var dvToggleWatchBtn = document.getElementById('dv-toggle-watch-btn');
+          var dvToggleReadBtn = document.getElementById('dv-toggle-read-btn');
+          var dvMediaOverlay = document.getElementById('dv-media-overlay');
+          var dvMediaDrawerBadge = document.getElementById('dv-media-drawer-badge');
+          var dvMediaDrawerTitle = document.getElementById('dv-media-drawer-title');
+          var dvMediaDrawerBody = document.getElementById('dv-media-drawer-body');
+          var dvCloseMediaBtn = document.getElementById('dv-close-media-btn');
+          var dvActiveDrawerMode = null;
+
+          var DV_SERIES_HTML = ''
+            + '<div class="p-3.5 rounded-xl bg-white/5 border border-white/15 hover:border-crimson transition-colors">'
+            + '  <div class="flex items-center justify-between gap-2 mb-1">'
+            + '    <span class="text-[11px] font-extrabold uppercase tracking-wider dv-text-crisis">Episode 01 &middot; 06:40</span>'
+            + '    <span class="text-[11px] font-semibold text-white/60">Workforce Deficit</span>'
+            + '  </div>'
+            + '  <h4 class="font-bold dv-text-crisp text-sm">Empty Wards: Inside Malaysia&rsquo;s 14,792 Nursing Vacancies</h4>'
+            + '  <p class="text-xs text-white/75 mt-1 leading-relaxed">A visual breakdown of why MOH recruitment added only +99 net nurses in Jan&ndash;Sept 2025 while 2,141 resigned between 2020 and 2024.</p>'
+            + '</div>'
+            + '<div class="p-3.5 rounded-xl bg-white/5 border border-white/15 hover:border-crimson transition-colors">'
+            + '  <div class="flex items-center justify-between gap-2 mb-1">'
+            + '    <span class="text-[11px] font-extrabold uppercase tracking-wider dv-text-crisis">Episode 02 &middot; 08:15</span>'
+            + '    <span class="text-[11px] font-semibold text-white/60">Ward Reality</span>'
+            + '  </div>'
+            + '  <h4 class="font-bold dv-text-crisp text-sm">1 Nurse, 20 Beds: Double Shifts Across Public Hospitals</h4>'
+            + '  <p class="text-xs text-white/75 mt-1 leading-relaxed">Frontline ward stories comparing Malaysia&rsquo;s 1:283 population ratio and Sabah&rsquo;s 1:368 gap against the WHO 1:200 standard.</p>'
+            + '</div>'
+            + '<div class="p-3.5 rounded-xl bg-white/5 border border-white/15 hover:border-crimson transition-colors">'
+            + '  <div class="flex items-center justify-between gap-2 mb-1">'
+            + '    <span class="text-[11px] font-extrabold uppercase tracking-wider dv-text-crisis">Episode 03 &middot; 07:20</span>'
+            + '    <span class="text-[11px] font-semibold text-white/60">Mental Health</span>'
+            + '  </div>'
+            + '  <h4 class="font-bold dv-text-crisp text-sm">Past the Breaking Point: Night Shifts &amp; Clinical Burnout</h4>'
+            + '  <p class="text-xs text-white/75 mt-1 leading-relaxed">Psychiatric findings on how &gt;6 night shifts a month and workplace trauma drive clinical burnout among young Malaysian nurses.</p>'
+            + '</div>';
+
+          var DV_ARTICLES_HTML = ''
+            + '<div class="p-3.5 rounded-xl bg-white/5 border border-white/15 hover:border-crimson transition-colors">'
+            + '  <div class="text-[11px] font-extrabold uppercase tracking-wider dv-text-crisis mb-1">MOH Parliamentary Reply &middot; CodeBlue (Dec 2025)</div>'
+            + '  <h4 class="font-bold dv-text-crisp text-sm">17.55% of Public Nursing Positions Remain Unfilled</h4>'
+            + '  <p class="text-xs text-white/75 mt-1 leading-relaxed">Parliamentary data confirms 14,792 vacant posts out of 84,286 approved MOH nursing slots, with projections warning of a ~60% deficit by 2030 if attrition persists.</p>'
+            + '</div>'
+            + '<div class="p-3.5 rounded-xl bg-white/5 border border-white/15 hover:border-crimson transition-colors">'
+            + '  <div class="text-[11px] font-extrabold uppercase tracking-wider dv-text-crisis mb-1">MOH &amp; The Star &middot; National &amp; Sabah Ratios (2024)</div>'
+            + '  <h4 class="font-bold dv-text-crisp text-sm">1:283 Nationwide, 1:368 in Sabah, Up to 1:20 in Wards</h4>'
+            + '  <p class="text-xs text-white/75 mt-1 leading-relaxed">While safe general ward staffing caps at 1:8, public hospital teams frequently shoulder double that load, intensifying resignation and overseas migration.</p>'
+            + '</div>'
+            + '<div class="p-3.5 rounded-xl bg-white/5 border border-white/15 hover:border-crimson transition-colors">'
+            + '  <div class="text-[11px] font-extrabold uppercase tracking-wider dv-text-crisis mb-1">Zakaria et al., BMJ Open (2022) &amp; MFP (2025)</div>'
+            + '  <h4 class="font-bold dv-text-crisp text-sm">Psychiatric Burnout Prevalence Among MOH Nurses</h4>'
+            + '  <p class="text-xs text-white/75 mt-1 leading-relaxed">NIH Malaysia&rsquo;s nationwide study (n=2,516) recorded 24.4% clinical burnout (1.6&times; odds for shift workers; 35.8% in ages 21&ndash;30), while 2025 public hospital data showed 81.9% personal/work burnout.</p>'
+            + '</div>';
+
+          function dvIsDataViewActive() {
+            return Boolean(dvViewSection && dvViewSection.classList.contains('is-active'));
+          }
+
+          function dvCloseMediaDrawer() {
+            dvActiveDrawerMode = null;
+            if (dvMediaOverlay) dvMediaOverlay.classList.remove('dv-is-open');
+            if (dvToggleWatchBtn) dvToggleWatchBtn.setAttribute('aria-pressed', 'false');
+            if (dvToggleReadBtn) dvToggleReadBtn.setAttribute('aria-pressed', 'false');
+          }
+
+          function dvOpenMediaDrawer(mode) {
+            if (dvActiveDrawerMode === mode) {
+              dvCloseMediaDrawer();
+              return;
+            }
+            dvActiveDrawerMode = mode;
+            if (mode === 'watch') {
+              if (dvMediaDrawerBadge) dvMediaDrawerBadge.textContent = 'Documentary Series';
+              if (dvMediaDrawerTitle) dvMediaDrawerTitle.textContent = 'Watch Series: Malaysia\u2019s Nursing Crisis';
+              if (dvMediaDrawerBody) dvMediaDrawerBody.innerHTML = DV_SERIES_HTML;
+              if (dvToggleWatchBtn) dvToggleWatchBtn.setAttribute('aria-pressed', 'true');
+              if (dvToggleReadBtn) dvToggleReadBtn.setAttribute('aria-pressed', 'false');
+            } else {
+              if (dvMediaDrawerBadge) dvMediaDrawerBadge.textContent = 'Verified Reports';
+              if (dvMediaDrawerTitle) dvMediaDrawerTitle.textContent = 'Read Articles & Clinical Studies';
+              if (dvMediaDrawerBody) dvMediaDrawerBody.innerHTML = DV_ARTICLES_HTML;
+              if (dvToggleReadBtn) dvToggleReadBtn.setAttribute('aria-pressed', 'true');
+              if (dvToggleWatchBtn) dvToggleWatchBtn.setAttribute('aria-pressed', 'false');
+            }
+            if (dvMediaOverlay) dvMediaOverlay.classList.add('dv-is-open');
+          }
+
+          function dvStepToSceneIndex(step) {
+            if (step === 0) return 0;
+            if (step === 1) return 1;
+            if (step === 2 || step === 3) return 2;
+            return 3;
+          }
+
+          function dvApplyStep(step) {
+            var safeStep = Math.max(0, Math.min(DV_TOTAL_STEPS - 1, step));
+            dvCurrentStep = safeStep;
+
+            if (dvProgressFill) {
+              dvProgressFill.style.width = (((safeStep + 1) / DV_TOTAL_STEPS) * 100) + '%';
+            }
+
+            if (dvStepIndicator) {
+              dvStepIndicator.textContent = (safeStep + 1) + ' / ' + DV_TOTAL_STEPS + (safeStep === DV_TOTAL_STEPS - 1 ? ' \u2022 End' : ' \u2022 Scroll \u2193');
+            }
+
+            if (dvAmbientWash) {
+              var opacities = [0.22, 0.28, 0.30, 0.42, 0.56, 0.78];
+              dvAmbientWash.style.opacity = String(opacities[safeStep]);
+            }
+
+            var activeSceneIdx = dvStepToSceneIndex(safeStep);
+            dvSceneEls.forEach(function (el, idx) {
+              if (!el) return;
+              el.classList.toggle('dv-is-active', idx === activeSceneIdx);
+            });
+
+            dvCaptionEls.forEach(function (el, idx) {
+              if (!el) return;
+              el.classList.toggle('dv-is-active', idx === safeStep);
+            });
+
+            var isWardOverload = safeStep >= 3;
+            if (dvCrowdWave2) dvCrowdWave2.classList.toggle('dv-is-shown', isWardOverload);
+            if (dvNurseSweatDrop) dvNurseSweatDrop.classList.toggle('dv-is-shown', isWardOverload);
+            if (dvChipSabahAlert) dvChipSabahAlert.classList.toggle('dv-is-shown', safeStep === 3);
+            if (dvChipWardAlert) dvChipWardAlert.classList.toggle('dv-is-shown', safeStep === 3);
+            if (dvChipRatioTop) {
+              dvChipRatioTop.innerHTML = isWardOverload
+                ? 'Ward Load: <span class="dv-text-crisis">1 : 15 to 1 : 20</span>'
+                : '1 Nurse : <span class="dv-text-crisis">283</span> Citizens';
+            }
+
+            var isBurnoutScene = safeStep >= 4;
+            var isFinalStep = safeStep === 5;
+            if (dvBgHeartbeatLayer) dvBgHeartbeatLayer.classList.toggle('dv-is-visible', isBurnoutScene);
+            if (dvBgRightWaveStress) dvBgRightWaveStress.style.opacity = isFinalStep ? '0' : '1';
+            if (dvBgRightWaveFlat) dvBgRightWaveFlat.style.opacity = isFinalStep ? '1' : '0';
+            if (dvBurnoutHalo) dvBurnoutHalo.style.opacity = isFinalStep ? '0.92' : '0.52';
+
+            if (dvChipPatientBurnout) dvChipPatientBurnout.classList.toggle('dv-is-shown', safeStep === 4);
+            if (dvChipOnCallBadge) dvChipOnCallBadge.classList.toggle('dv-is-shown', safeStep === 4);
+            if (dvToggleWatchBtn) dvToggleWatchBtn.classList.toggle('dv-is-shown', isFinalStep);
+            if (dvToggleReadBtn) dvToggleReadBtn.classList.toggle('dv-is-shown', isFinalStep);
+
+            if (!isFinalStep && dvActiveDrawerMode) {
+              dvCloseMediaDrawer();
+            }
+          }
+
+          function dvGetStickyTopPx() {
+            if (!dvStageViewport) return 72;
+            var parsed = parseFloat(window.getComputedStyle(dvStageViewport).top);
+            return Number.isNaN(parsed) ? 72 : parsed;
+          }
+
+          function dvScrollToStep(step) {
+            if (!dvIsDataViewActive() || !dvScrollTrack || !dvStageViewport) return;
+            var safeStep = Math.max(0, Math.min(DV_TOTAL_STEPS - 1, step));
+            var stickyTop = dvGetStickyTopPx();
+            var trackRect = dvScrollTrack.getBoundingClientRect();
+            var trackDocTop = (window.pageYOffset || document.documentElement.scrollTop || 0) + trackRect.top;
+            var scrollable = Math.max(1, dvScrollTrack.offsetHeight - dvStageViewport.offsetHeight);
+            var targetY = Math.max(0, Math.round((trackDocTop - stickyTop) + (safeStep / (DV_TOTAL_STEPS - 1)) * scrollable));
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
+            dvApplyStep(safeStep);
+          }
+
+          var dvTicking = false;
+          function dvComputeFromScroll() {
+            if (!dvIsDataViewActive() || !dvScrollTrack || !dvStageViewport) return;
+            var stickyTop = dvGetStickyTopPx();
+            var trackRect = dvScrollTrack.getBoundingClientRect();
+            var scrollable = Math.max(1, dvScrollTrack.offsetHeight - dvStageViewport.offsetHeight);
+            var scrolled = stickyTop - trackRect.top;
+            var rawRatio = Math.max(0, Math.min(1, scrolled / scrollable));
+            var computedStep = Math.min(DV_TOTAL_STEPS - 1, Math.floor(rawRatio * DV_TOTAL_STEPS));
+            if (rawRatio >= 0.96) computedStep = DV_TOTAL_STEPS - 1;
+            if (computedStep !== dvCurrentStep) {
+              dvApplyStep(computedStep);
+            }
+          }
+
+          function dvOnScroll() {
+            if (dvTicking) return;
+            dvTicking = true;
+            window.requestAnimationFrame(function () {
+              dvComputeFromScroll();
+              dvTicking = false;
+            });
+          }
+
+          window.addEventListener('scroll', dvOnScroll, { passive: true });
+          window.addEventListener('resize', dvOnScroll, { passive: true });
+
+          // Reset / close drawer whenever the user switches views
+          window.addEventListener('app:viewchange', function (e) {
+            var activeView = e && e.detail ? e.detail.view : '';
+            if (activeView === 'data-visualization') {
+              dvApplyStep(0);
+              window.requestAnimationFrame(dvComputeFromScroll);
+            } else if (dvActiveDrawerMode) {
+              dvCloseMediaDrawer();
+            }
+          });
+
+          if (dvToggleWatchBtn) {
+            dvToggleWatchBtn.addEventListener('click', function () {
+              dvOpenMediaDrawer('watch');
+            });
+          }
+          if (dvToggleReadBtn) {
+            dvToggleReadBtn.addEventListener('click', function () {
+              dvOpenMediaDrawer('read');
+            });
+          }
+          if (dvCloseMediaBtn) {
+            dvCloseMediaBtn.addEventListener('click', dvCloseMediaDrawer);
+          }
+          if (dvMediaOverlay) {
+            dvMediaOverlay.addEventListener('click', function (e) {
+              if (e.target === dvMediaOverlay) dvCloseMediaDrawer();
+            });
+          }
+
+          window.addEventListener('keydown', function (e) {
+            if (!dvIsDataViewActive()) return;
+            if (e.key === 'Escape' && dvActiveDrawerMode) {
+              dvCloseMediaDrawer();
+              return;
+            }
+            if (dvActiveDrawerMode) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+              e.preventDefault();
+              dvScrollToStep(dvCurrentStep + 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+              e.preventDefault();
+              dvScrollToStep(dvCurrentStep - 1);
+            }
+          });
+
+          // Render Pop-Up 1 immediately
+          dvApplyStep(0);
+        } catch (err) {
+          console.error('Data Visualization scrollytelling init failed:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', dvInitScrollytelling);
+      } else {
+        dvInitScrollytelling();
+      }
+    })();
+  </script>
+</body>
+</html>
